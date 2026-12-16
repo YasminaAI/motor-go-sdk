@@ -217,3 +217,73 @@ func (r *RawClient) RequestQuotes(
 		Body:       response,
 	}, nil
 }
+
+func (r *RawClient) UploadVehiclePhotos(
+	ctx context.Context,
+	request *motorgosdk.PostQuoteRequestsIDAttachmentsRequest,
+	opts ...option.RequestOption,
+) (*core.Response[*motorgosdk.PostQuoteRequestsIDAttachmentsResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://sandbox.yasmina.ai/api/v1/car-comp",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/quote-requests/%v/attachments",
+		request.ID,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	writer := internal.NewMultipartWriter()
+	if err := writer.WriteField("quote_price_id", request.QuotePriceID); err != nil {
+		return nil, err
+	}
+	if err := writer.WriteFile("front", request.Front); err != nil {
+		return nil, err
+	}
+	if err := writer.WriteFile("back", request.Back); err != nil {
+		return nil, err
+	}
+	if err := writer.WriteFile("right", request.Right); err != nil {
+		return nil, err
+	}
+	if err := writer.WriteFile("left", request.Left); err != nil {
+		return nil, err
+	}
+	if err := writer.WriteFile("chassis", request.Chassis); err != nil {
+		return nil, err
+	}
+	if err := writer.Close(); err != nil {
+		return nil, err
+	}
+	headers.Set("Content-Type", writer.ContentType())
+
+	var response *motorgosdk.PostQuoteRequestsIDAttachmentsResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodPost,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Request:         writer.Buffer(),
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(motorgosdk.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*motorgosdk.PostQuoteRequestsIDAttachmentsResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}

@@ -1,6 +1,6 @@
 # Yasminaai Go Library
 
-[![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=https%3A%2F%2Fgithub.com%2FYasminaAI%2Fmotor-go-sdk)
+[![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=Yasminaai%2FGo)
 
 The Yasminaai Go library provides convenient access to the Yasminaai APIs from Go.
 
@@ -12,6 +12,7 @@ The Yasminaai Go library provides convenient access to the Yasminaai APIs from G
 - [Errors](#errors)
 - [Request Options](#request-options)
 - [Advanced](#advanced)
+  - [Additional Body Properties](#additional-body-properties)
   - [Response Headers](#response-headers)
   - [Retries](#retries)
   - [Timeouts](#timeouts)
@@ -20,7 +21,7 @@ The Yasminaai Go library provides convenient access to the Yasminaai APIs from G
 
 ## Reference
 
-A full reference for this library is available [here](https://github.com/YasminaAI/motor-go-sdk/blob/HEAD/./reference.md).
+A full reference for this library is available [here](./reference.md).
 
 ## Usage
 
@@ -37,25 +38,48 @@ import (
     option "github.com/YasminaAI/motor-go-sdk/option"
 )
 
-func do() {
+func do() error {
     client := client.NewClient(
         option.WithToken(
             "<token>",
         ),
     )
     request := &motorgosdk.PostQuoteRequestsRequest{
-        Otp: "123456",
-        OwnerID: "owner_id",
-        Phone: "phone",
-        Birthdate: motorgosdk.MustParseDate(
-            "2023-01-15",
+        Otp: "1234",
+        OwnerID: "7001234567",
+        AuthorizedPersonID: motorgosdk.String(
+            "1012345678",
         ),
-        CarEstimatedCost: 1.1,
+        Email: "fleet@example.com",
+        Phone: "0500000000",
+        CarSequenceNumber: motorgosdk.String(
+            "123456789",
+        ),
+        IsOwnershipTransfer: motorgosdk.Bool(
+            false,
+        ),
+        CarEstimatedCost: 45000,
+        CarModelYear: motorgosdk.Int(
+            2024,
+        ),
+        Drivers: []*motorgosdk.PostQuoteRequestsRequestDriversItem{
+            &motorgosdk.PostQuoteRequestsRequestDriversItem{
+                OwnerID: "2345678901",
+                Birthdate: motorgosdk.MustParseDate(
+                    "1990-03-15",
+                ),
+                DrivingPercentage: 100,
+            },
+        },
     }
-    client.Quotes.RequestQuotes(
+    _, err := client.Quotes.RequestQuotes(
         context.TODO(),
         request,
     )
+    if err != nil {
+        return err
+    }
+    return nil
 }
 ```
 
@@ -79,7 +103,7 @@ with the `errors.Is` and `errors.As` APIs, so you can access the error like so:
 response, err := client.Quotes.RequestQuotes(...)
 if err != nil {
     var apiError *core.APIError
-    if errors.As(err, apiError) {
+    if errors.As(err, &apiError) {
         // Do something with the API error ...
     }
     return err
@@ -118,11 +142,27 @@ response, err := client.Quotes.RequestQuotes(
 
 ## Advanced
 
+### Additional Body Properties
+
+If you need to send a request body property that isn't part of the generated request type (e.g. an
+undocumented or beta field), use the `option.WithBodyProperties` request option. Keys are sent exactly as
+provided (use the API's wire-format names), and they override any generated field with the same name. If the
+endpoint has no request body, a JSON body is created from the given properties. Body properties are applied to
+JSON and form URL encoded request bodies; they are not applied to multipart file upload or raw byte requests.
+
+```go
+response, err := client.Quotes.RequestQuotes(
+    ...,
+    option.WithBodyProperties(map[string]interface{}{
+        "custom_field": "custom-value",
+    }),
+)
+```
+
 ### Response Headers
 
 You can access the raw HTTP response data by using the `WithRawResponse` field on the client. This is useful
-when you need to examine the response headers received from the API call. (When the endpoint is paginated,
-the raw HTTP response data will be included automatically in the Page response object.)
+when you need to examine the response headers received from the API call.
 
 ```go
 response, err := client.Quotes.WithRawResponse.RequestQuotes(...)
@@ -139,19 +179,10 @@ The SDK is instrumented with automatic retries with exponential backoff. A reque
 as the request is deemed retryable and the number of retry attempts has not grown larger than the configured
 retry limit (default: 2).
 
-Which status codes are retried depends on the `retryStatusCodes` generator configuration:
-
-**`legacy`** (current default): retries on
+A request is deemed retryable when any of the following HTTP status codes is returned:
 - [408](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/408) (Timeout)
 - [429](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429) (Too Many Requests)
 - [5XX](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status#server_error_responses) (All server errors, including 500)
-
-**`recommended`**: retries on
-- [408](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/408) (Timeout)
-- [429](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429) (Too Many Requests)
-- [502](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/502) (Bad Gateway)
-- [503](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/503) (Service Unavailable)
-- [504](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/504) (Gateway Timeout)
 
 If the `Retry-After` header is present in the response, the SDK will prioritize respecting its value exactly
 over the default exponential backoff.

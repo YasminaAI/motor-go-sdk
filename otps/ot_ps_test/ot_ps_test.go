@@ -123,6 +123,7 @@ func TestOtPsRequestOtpForIssuingPolicyWithWireMock(
 		QuoteRequestID:   123,
 		QuoteReferenceID: "550e8400-e29b-41d4-a716-446655440000",
 		QuotePriceID:     "550e8400-e29b-41d4-a716-446655440001",
+		Iban:             "SA0380000000608010167519",
 	}
 	invocationErr := client.OtPs.RequestOtpForIssuingPolicy(
 		context.TODO(),

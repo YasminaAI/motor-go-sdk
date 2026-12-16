@@ -35,6 +35,16 @@ func NewClient(options *core.RequestOptions) *Client {
 }
 
 // Show a specific policy
+//
+// Example:
+//
+//	request := &motorgosdk.GetPoliciesCarPolicyRequest{
+//	    CarPolicy: 1,
+//	}
+//	_, err := client.Policies.ShowPolicy(
+//	    context.TODO(),
+//	    request,
+//	)
 func (c *Client) ShowPolicy(
 	ctx context.Context,
 	request *motorgosdk.GetPoliciesCarPolicyRequest,
@@ -52,6 +62,28 @@ func (c *Client) ShowPolicy(
 }
 
 // Listing requested policies
+//
+// Example:
+//
+//	request := &motorgosdk.GetPoliciesRequest{
+//	    DateFrom: motorgosdk.Time(
+//	        motorgosdk.MustParseDate(
+//	            "2026-06-01",
+//	        ),
+//	    ),
+//	    DateTo: motorgosdk.Time(
+//	        motorgosdk.MustParseDate(
+//	            "2026-06-30",
+//	        ),
+//	    ),
+//	    IncludeAggregates: motorgosdk.Bool(
+//	        true,
+//	    ),
+//	}
+//	_, err := client.Policies.ListPolicies(
+//	    context.TODO(),
+//	    request,
+//	)
 func (c *Client) ListPolicies(
 	ctx context.Context,
 	request *motorgosdk.GetPoliciesRequest,
@@ -69,6 +101,19 @@ func (c *Client) ListPolicies(
 }
 
 // For issuing a new policy
+//
+// Example:
+//
+//	request := &motorgosdk.PostPoliciesRequest{
+//	    Otp: "1234",
+//	    QuoteRequestID: 123,
+//	    QuoteReferenceID: "550e8400-e29b-41d4-a716-446655440000",
+//	    QuotePriceID: "550e8400-e29b-41d4-a716-446655440001",
+//	}
+//	_, err := client.Policies.IssuePolicy(
+//	    context.TODO(),
+//	    request,
+//	)
 func (c *Client) IssuePolicy(
 	ctx context.Context,
 	request *motorgosdk.PostPoliciesRequest,

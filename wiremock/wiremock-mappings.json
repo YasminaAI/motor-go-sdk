@@ -1,6 +1,120 @@
 {
   "mappings": [
     {
+      "id": "8be21d77-8fbc-4e26-b42e-452859f87507",
+      "name": "List vehicle makers - default",
+      "request": {
+        "urlPathTemplate": "/vehicle-makers",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "queryParameters": {
+          "q": {
+            "equalTo": "Toyota"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "[\n  {\n    \"code\": 101,\n    \"name_en\": \"Toyota\",\n    \"name_ar\": \"تويوتا\"\n  }\n]",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "8be21d77-8fbc-4e26-b42e-452859f87507",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "3932715d-220e-4985-9e97-9f4ae39d2ef5",
+      "name": "List vehicle models - default",
+      "request": {
+        "urlPathTemplate": "/vehicle-models",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "queryParameters": {
+          "maker_code": {
+            "equalTo": "101"
+          },
+          "q": {
+            "equalTo": "Toyota"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "[\n  {\n    \"code\": 101,\n    \"name_en\": \"Toyota\",\n    \"name_ar\": \"تويوتا\"\n  }\n]",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "3932715d-220e-4985-9e97-9f4ae39d2ef5",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "06f7e091-c7f8-4790-8e8b-e229975083de",
+      "name": "List vehicle body types - default",
+      "request": {
+        "urlPathTemplate": "/vehicle-body-types",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "queryParameters": {
+          "q": {
+            "equalTo": "Toyota"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "[\n  {\n    \"code\": 101,\n    \"name_en\": \"Toyota\",\n    \"name_ar\": \"تويوتا\"\n  }\n]",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "06f7e091-c7f8-4790-8e8b-e229975083de",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
       "id": "41cd60b2-f53d-4a50-bf5a-185dd495d171",
       "name": "Show quote - default",
       "request": {
@@ -19,7 +133,7 @@
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"owner_id\": 1,\n  \"phone\": \"phone\",\n  \"birthdate\": \"2023-01-15\",\n  \"car_sequence_number\": 1,\n  \"custom_number\": \"custom_number\",\n  \"is_ownership_transfer\": true,\n  \"car_estimated_cost\": 1.1,\n  \"car_model_year\": 1,\n  \"start_date\": \"2023-01-15\",\n  \"drivers\": [\n    {\n      \"owner_id\": \"owner_id\",\n      \"birthdate\": \"2023-01-15\",\n      \"driving_percentage\": 1\n    }\n  ],\n  \"quotes\": [\n    {\n      \"company_name\": \"company_name\",\n      \"company_name_ar\": \"company_name_ar\",\n      \"type\": \"TPL\",\n      \"insurance_type_display\": \"insurance_type_display\",\n      \"insurance_type_display_ar\": \"insurance_type_display_ar\",\n      \"company_logo_url\": \"company_logo_url\",\n      \"square_company_logo_url\": \"square_company_logo_url\",\n      \"prices\": [\n        {\n          \"vat_percentage\": 15\n        }\n      ],\n      \"benefits\": [\n        {}\n      ]\n    }\n  ],\n  \"client_id\": \"client_id\",\n  \"updated_at\": \"2024-01-15T09:30:00Z\",\n  \"created_at\": \"2024-01-15T09:30:00Z\",\n  \"id\": 1\n}",
+        "body": "{\n  \"id\": 1,\n  \"quotes\": [\n    {\n      \"quote_reference_id\": \"6c7c18a7-ee89-49fe-9f7e-dde72ad809ce\",\n      \"company_name\": \"Al Rajhi Takaful\",\n      \"company_name_ar\": \"تكافل الراجحي\",\n      \"company_logo_url\": \"company_logo_url\",\n      \"square_company_logo_url\": \"square_company_logo_url\",\n      \"type\": \"TPL\",\n      \"insurance_type_display\": \"insurance_type_display\",\n      \"insurance_type_display_ar\": \"insurance_type_display_ar\",\n      \"fix_type\": \"workshop\",\n      \"vehicle_estimated_value\": 45000,\n      \"quote_expiry_date\": \"2026-10-09T22:03:56Z\",\n      \"prices\": [\n        {\n          \"quote_price_id\": \"f5d52340-3661-48af-b81a-028f251ef6a9\",\n          \"deductible\": 500,\n          \"subtotal\": 5232.12,\n          \"vat_percentage\": 15,\n          \"vat\": 784.82,\n          \"total\": 6016.94\n        }\n      ],\n      \"benefits\": [\n        {\n          \"quote_benefit_id\": \"67fe40ec-e7d0-f011-972d-005056a9891a\",\n          \"id\": \"600100\",\n          \"name\": \"Roadside assistance service\",\n          \"name_ar\": \"خدمة المساعدة على الطريق\",\n          \"amount\": 10,\n          \"vat\": 1.5\n        }\n      ]\n    }\n  ],\n  \"client_id\": \"client_id\",\n  \"attachments\": {\n    \"front\": \"front\",\n    \"back\": \"back\",\n    \"right\": \"right\",\n    \"left\": \"left\",\n    \"chassis\": \"chassis\"\n  },\n  \"created_at\": \"2024-01-15T09:30:00Z\",\n  \"updated_at\": \"2024-01-15T09:30:00Z\",\n  \"owner_id\": \"2234567890\",\n  \"phone\": \"phone\",\n  \"birthdate\": \"2023-01-15\",\n  \"car_sequence_number\": 1,\n  \"custom_number\": \"custom_number\",\n  \"maker_code\": 1,\n  \"model_code\": 1,\n  \"body_type_code\": 1,\n  \"is_ownership_transfer\": true,\n  \"car_estimated_cost\": 1.1,\n  \"car_model_year\": 1,\n  \"start_date\": \"2023-01-15\",\n  \"drivers\": [\n    {\n      \"owner_id\": \"owner_id\",\n      \"birthdate\": \"2023-01-15\",\n      \"driving_percentage\": 1\n    }\n  ],\n  \"email\": \"email\",\n  \"current_car_owner_id\": \"current_car_owner_id\"\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -84,6 +198,9 @@
           }
         },
         "queryParameters": {
+          "owner_id": {
+            "equalTo": "1234567890"
+          },
           "date_from": {
             "equalTo": "2026-06-01"
           },
@@ -100,7 +217,7 @@
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"current_page\": 1,\n  \"data\": [\n    {\n      \"owner_id\": 1,\n      \"phone\": \"phone\",\n      \"birthdate\": \"2023-01-15\",\n      \"car_sequence_number\": 1,\n      \"custom_number\": \"custom_number\",\n      \"is_ownership_transfer\": true,\n      \"car_estimated_cost\": 1.1,\n      \"car_model_year\": 1,\n      \"start_date\": \"2023-01-15\",\n      \"drivers\": [\n        {}\n      ],\n      \"quotes\": [\n        {\n          \"prices\": [\n            {\n              \"vat_percentage\": 15\n            }\n          ]\n        }\n      ],\n      \"client_id\": \"client_id\",\n      \"updated_at\": \"2024-01-15T09:30:00Z\",\n      \"created_at\": \"2024-01-15T09:30:00Z\",\n      \"id\": 1\n    }\n  ],\n  \"first_page_url\": \"first_page_url\",\n  \"from\": 1,\n  \"last_page\": 1,\n  \"last_page_url\": \"last_page_url\",\n  \"links\": [\n    {\n      \"url\": \"url\",\n      \"label\": \"label\",\n      \"active\": true\n    }\n  ],\n  \"next_page_url\": \"next_page_url\",\n  \"path\": \"path\",\n  \"per_page\": 1,\n  \"prev_page_url\": \"prev_page_url\",\n  \"to\": 1,\n  \"total\": 1,\n  \"aggregates\": {\n    \"total_count\": 24,\n    \"by_month\": {\n      \"2026-06\": 24\n    }\n  }\n}",
+        "body": "{\n  \"current_page\": 1,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"quotes\": [\n        {\n          \"quote_reference_id\": \"6c7c18a7-ee89-49fe-9f7e-dde72ad809ce\",\n          \"company_name\": \"Al Rajhi Takaful\",\n          \"company_name_ar\": \"تكافل الراجحي\",\n          \"fix_type\": \"workshop\",\n          \"vehicle_estimated_value\": 45000,\n          \"quote_expiry_date\": \"2026-10-09T22:03:56Z\",\n          \"prices\": [\n            {\n              \"quote_price_id\": \"f5d52340-3661-48af-b81a-028f251ef6a9\",\n              \"deductible\": 500,\n              \"subtotal\": 5232.12,\n              \"vat_percentage\": 15,\n              \"vat\": 784.82,\n              \"total\": 6016.94\n            }\n          ],\n          \"benefits\": [\n            {\n              \"quote_benefit_id\": \"67fe40ec-e7d0-f011-972d-005056a9891a\",\n              \"id\": \"600100\",\n              \"name\": \"Roadside assistance service\",\n              \"name_ar\": \"خدمة المساعدة على الطريق\",\n              \"amount\": 10,\n              \"vat\": 1.5\n            }\n          ]\n        }\n      ],\n      \"client_id\": \"client_id\",\n      \"created_at\": \"2024-01-15T09:30:00Z\",\n      \"updated_at\": \"2024-01-15T09:30:00Z\",\n      \"owner_id\": \"2234567890\",\n      \"phone\": \"phone\",\n      \"birthdate\": \"2023-01-15\",\n      \"car_sequence_number\": 1,\n      \"custom_number\": \"custom_number\",\n      \"maker_code\": 1,\n      \"model_code\": 1,\n      \"body_type_code\": 1,\n      \"is_ownership_transfer\": true,\n      \"car_estimated_cost\": 1.1,\n      \"car_model_year\": 1,\n      \"start_date\": \"2023-01-15\",\n      \"drivers\": [\n        {}\n      ],\n      \"email\": \"email\",\n      \"current_car_owner_id\": \"current_car_owner_id\"\n    }\n  ],\n  \"first_page_url\": \"first_page_url\",\n  \"from\": 1,\n  \"last_page\": 1,\n  \"last_page_url\": \"last_page_url\",\n  \"links\": [\n    {\n      \"url\": \"url\",\n      \"label\": \"label\",\n      \"active\": true\n    }\n  ],\n  \"next_page_url\": \"next_page_url\",\n  \"path\": \"path\",\n  \"per_page\": 1,\n  \"prev_page_url\": \"prev_page_url\",\n  \"to\": 1,\n  \"total\": 1,\n  \"aggregates\": {\n    \"total_count\": 24,\n    \"by_month\": {\n      \"2026-06\": 24\n    }\n  }\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -119,8 +236,8 @@
       "postServeActions": []
     },
     {
-      "id": "872842fc-b983-4b26-b6ef-8f33533bf9a8",
-      "name": "Request quotes - default",
+      "id": "60c56fb6-f8ad-4e80-ac8e-9c7b111f028d",
+      "name": "Request quotes - Company buyer (SME Motor)",
       "request": {
         "urlPathTemplate": "/quote-requests",
         "method": "POST",
@@ -131,13 +248,152 @@
         }
       },
       "response": {
-        "status": 200,
-        "body": "{\n  \"owner_id\": 1,\n  \"phone\": \"phone\",\n  \"birthdate\": \"2023-01-15\",\n  \"car_sequence_number\": 1,\n  \"custom_number\": \"custom_number\",\n  \"is_ownership_transfer\": true,\n  \"car_estimated_cost\": 1.1,\n  \"car_model_year\": 1,\n  \"start_date\": \"2023-01-15\",\n  \"drivers\": [\n    {\n      \"owner_id\": \"owner_id\",\n      \"birthdate\": \"2023-01-15\",\n      \"driving_percentage\": 1\n    }\n  ],\n  \"quotes\": [\n    {\n      \"company_name\": \"company_name\",\n      \"company_name_ar\": \"company_name_ar\",\n      \"type\": \"TPL\",\n      \"insurance_type_display\": \"insurance_type_display\",\n      \"insurance_type_display_ar\": \"insurance_type_display_ar\",\n      \"company_logo_url\": \"company_logo_url\",\n      \"square_company_logo_url\": \"square_company_logo_url\",\n      \"prices\": [\n        {\n          \"vat_percentage\": 15\n        }\n      ],\n      \"benefits\": [\n        {}\n      ]\n    }\n  ],\n  \"client_id\": \"client_id\",\n  \"updated_at\": \"2024-01-15T09:30:00Z\",\n  \"created_at\": \"2024-01-15T09:30:00Z\",\n  \"id\": 1\n}",
+        "status": 201,
+        "body": "{\n  \"id\": 1,\n  \"quotes\": [\n    {\n      \"quote_reference_id\": \"6c7c18a7-ee89-49fe-9f7e-dde72ad809ce\",\n      \"company_name\": \"Al Rajhi Takaful\",\n      \"company_name_ar\": \"تكافل الراجحي\",\n      \"company_logo_url\": \"company_logo_url\",\n      \"square_company_logo_url\": \"square_company_logo_url\",\n      \"type\": \"TPL\",\n      \"insurance_type_display\": \"insurance_type_display\",\n      \"insurance_type_display_ar\": \"insurance_type_display_ar\",\n      \"fix_type\": \"workshop\",\n      \"vehicle_estimated_value\": 45000,\n      \"quote_expiry_date\": \"2026-10-09T22:03:56Z\",\n      \"prices\": [\n        {\n          \"quote_price_id\": \"f5d52340-3661-48af-b81a-028f251ef6a9\",\n          \"deductible\": 500,\n          \"subtotal\": 5232.12,\n          \"vat_percentage\": 15,\n          \"vat\": 784.82,\n          \"total\": 6016.94\n        }\n      ],\n      \"benefits\": [\n        {\n          \"quote_benefit_id\": \"67fe40ec-e7d0-f011-972d-005056a9891a\",\n          \"id\": \"600100\",\n          \"name\": \"Roadside assistance service\",\n          \"name_ar\": \"خدمة المساعدة على الطريق\",\n          \"amount\": 10,\n          \"vat\": 1.5\n        }\n      ]\n    }\n  ],\n  \"client_id\": \"client_id\",\n  \"attachments\": {\n    \"front\": \"front\",\n    \"back\": \"back\",\n    \"right\": \"right\",\n    \"left\": \"left\",\n    \"chassis\": \"chassis\"\n  },\n  \"created_at\": \"2024-01-15T09:30:00Z\",\n  \"updated_at\": \"2024-01-15T09:30:00Z\",\n  \"owner_id\": \"2234567890\",\n  \"phone\": \"phone\",\n  \"birthdate\": \"2023-01-15\",\n  \"car_sequence_number\": 1,\n  \"custom_number\": \"custom_number\",\n  \"maker_code\": 1,\n  \"model_code\": 1,\n  \"body_type_code\": 1,\n  \"is_ownership_transfer\": true,\n  \"car_estimated_cost\": 1.1,\n  \"car_model_year\": 1,\n  \"start_date\": \"2023-01-15\",\n  \"drivers\": [\n    {\n      \"owner_id\": \"owner_id\",\n      \"birthdate\": \"2023-01-15\",\n      \"driving_percentage\": 1\n    }\n  ],\n  \"email\": \"email\",\n  \"current_car_owner_id\": \"current_car_owner_id\"\n}",
         "headers": {
           "Content-Type": "application/json"
         }
       },
-      "uuid": "872842fc-b983-4b26-b6ef-8f33533bf9a8",
+      "uuid": "60c56fb6-f8ad-4e80-ac8e-9c7b111f028d",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "bbc31c1c-9659-4b67-9720-3e0ec522d2f6",
+      "name": "Upload vehicle photos - default",
+      "request": {
+        "urlPathTemplate": "/quote-requests/{id}/attachments",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "id": {
+            "equalTo": "11"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"attachments\": {\n    \"front\": \"https://cdn.yasmina.ai/vehicle-photos/abc123.jpg\",\n    \"back\": \"https://cdn.yasmina.ai/vehicle-photos/def456.jpg\",\n    \"right\": \"https://cdn.yasmina.ai/vehicle-photos/ghi789.jpg\",\n    \"left\": \"https://cdn.yasmina.ai/vehicle-photos/jkl012.jpg\",\n    \"chassis\": \"https://cdn.yasmina.ai/vehicle-photos/mno345.jpg\"\n  },\n  \"already_registered\": false\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "bbc31c1c-9659-4b67-9720-3e0ec522d2f6",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "69d404be-a8d1-48d7-b74d-f08aa33ca51a",
+      "name": "Create embed session - Company buyer (SME Motor)",
+      "request": {
+        "urlPathTemplate": "/embed-sessions",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": "{\n  \"id\": 1,\n  \"quote_request_id\": 42,\n  \"platform\": \"web\",\n  \"embed_url\": \"https://.../embed?session=8TJLiR0YhE8ikWSH3N16br2Q4qDg0ozGu18c5c3E\",\n  \"expires_at\": \"2024-01-15T09:30:00Z\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "69d404be-a8d1-48d7-b74d-f08aa33ca51a",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "c94255b2-3262-4894-9463-0de23a6201b7",
+      "name": "Show embed session - default",
+      "request": {
+        "urlPathTemplate": "/embed-sessions/{id}",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "id": {
+            "equalTo": "1"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"id\": 1,\n  \"quote_request_id\": 42,\n  \"platform\": \"web\",\n  \"embed_url\": \"https://.../embed?session=8TJLiR0YhE8ikWSH3N16br2Q4qDg0ozGu18c5c3E\",\n  \"expires_at\": \"2024-01-15T09:30:00Z\",\n  \"parent_origin\": \"parent_origin\",\n  \"deep_link\": \"deep_link\",\n  \"locale\": \"locale\",\n  \"expired\": true,\n  \"first_opened_at\": \"2024-01-15T09:30:00Z\",\n  \"redirect_url\": \"redirect_url\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "c94255b2-3262-4894-9463-0de23a6201b7",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "ae013d15-7e68-47b1-9112-83079ba9a9af",
+      "name": "Store vehicle photos for an embed session - default",
+      "request": {
+        "urlPathTemplate": "/embed-sessions/{id}/photos",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "id": {
+            "equalTo": "1"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"id\": 1,\n  \"quote_request_id\": 42,\n  \"attachments\": {\n    \"front\": \"https://cdn.yasmina.ai/vehicle-photos/abc123.jpg\",\n    \"back\": \"https://cdn.yasmina.ai/vehicle-photos/def456.jpg\",\n    \"right\": \"https://cdn.yasmina.ai/vehicle-photos/ghi789.jpg\",\n    \"left\": \"https://cdn.yasmina.ai/vehicle-photos/jkl012.jpg\",\n    \"chassis\": \"https://cdn.yasmina.ai/vehicle-photos/mno345.jpg\"\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "ae013d15-7e68-47b1-9112-83079ba9a9af",
       "persistent": true,
       "priority": 3,
       "metadata": {
@@ -168,7 +424,7 @@
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"id\": 1,\n  \"meta_data\": {\n    \"key\": \"value\"\n  },\n  \"start_date\": \"start_date\",\n  \"provider_policy_id\": 1,\n  \"provider_policy\": \"provider_policy\",\n  \"order_status\": 1,\n  \"approval_status\": 1,\n  \"end_date\": \"end_date\",\n  \"is_claimed\": true,\n  \"created_at\": \"created_at\",\n  \"uploaded_at\": \"2024-01-15T09:30:00Z\",\n  \"updated_at\": \"updated_at\",\n  \"client_id\": \"client_id\",\n  \"canceled_at\": \"canceled_at\",\n  \"invoice\": \"invoice\",\n  \"cancellation_document\": \"cancellation_document\"\n}",
+        "body": "{\n  \"id\": 1234,\n  \"status\": 1,\n  \"price\": 6770.51,\n  \"product_id\": 6,\n  \"provider_policy_id\": \"P/219/5515/26/3854847/00\",\n  \"provider_policy\": \"policies/00000000-0000-0000-0000-000000000000.pdf\",\n  \"policy_url\": \"https://<object-storage-host>/<bucket>/policies/00000000-0000-0000-0000-000000000000.pdf\",\n  \"invoice_url\": \"https://<object-storage-host>/<bucket>/policies/00000000-0000-0000-0000-000000000000_invoice.pdf\",\n  \"payment_link\": \"https://portal.yasmina.ai/short/XXXXX\",\n  \"redirect_url\": \"https://your-site.example/insurance-complete?order_id=12345\",\n  \"start_date\": \"2026-10-02\",\n  \"expiration_date\": \"2027-10-01\",\n  \"created_at\": \"2026-10-01T08:24:11Z\",\n  \"purchased_at\": \"2026-10-01T08:26:58Z\",\n  \"uploaded_at\": \"2026-10-01T08:27:12Z\",\n  \"meta_data\": {\n    \"insurance_type\": \"Comprehensive\",\n    \"insurance_company\": \"Malath\",\n    \"quote_request_id\": 999,\n    \"quote_reference_id\": \"00000000-0000-0000-0000-000000000000\",\n    \"quote_price_id\": \"00000000-0000-0000-0000-000000000000\",\n    \"quote_expiry_date\": \"2026-10-02T00:14:23Z\",\n    \"policy_start_date\": \"2026-10-02\",\n    \"new_owner_id\": \"1xxxxxxxxx\",\n    \"previous_owner_id\": \"7xxxxxxxxx\",\n    \"car_sequence_number\": 123456789,\n    \"custom_number\": \"custom_number\",\n    \"iban\": \"SAxxxxxxxxxxxxxxxxxxxxxx\",\n    \"benefits\": [\n      \"benefits\"\n    ]\n  }\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -210,7 +466,7 @@
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"current_page\": 1,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"meta_data\": {\n        \"key\": \"value\"\n      },\n      \"start_date\": \"start_date\",\n      \"provider_policy_id\": 1,\n      \"provider_policy\": \"provider_policy\",\n      \"order_status\": 1,\n      \"approval_status\": 1,\n      \"end_date\": \"end_date\",\n      \"is_claimed\": true,\n      \"created_at\": \"created_at\",\n      \"uploaded_at\": \"2024-01-15T09:30:00Z\",\n      \"updated_at\": \"updated_at\",\n      \"client_id\": \"client_id\",\n      \"canceled_at\": \"canceled_at\",\n      \"invoice\": \"invoice\",\n      \"cancellation_document\": \"cancellation_document\"\n    }\n  ],\n  \"first_page_url\": \"first_page_url\",\n  \"from\": 1,\n  \"last_page\": 1,\n  \"last_page_url\": \"last_page_url\",\n  \"links\": [\n    {\n      \"url\": \"url\",\n      \"label\": \"label\",\n      \"active\": true\n    }\n  ],\n  \"next_page_url\": \"next_page_url\",\n  \"path\": \"path\",\n  \"per_page\": 1,\n  \"prev_page_url\": \"prev_page_url\",\n  \"to\": 1,\n  \"total\": 1,\n  \"aggregates\": {\n    \"total_count\": 12,\n    \"total_price\": 42850.75,\n    \"by_month\": {\n      \"2026-06\": {\n        \"count\": 12,\n        \"total_price\": 42850.75\n      }\n    }\n  }\n}",
+        "body": "{\n  \"current_page\": 1,\n  \"data\": [\n    {\n      \"id\": 1234,\n      \"status\": 1,\n      \"price\": 6770.51,\n      \"product_id\": 6,\n      \"provider_policy_id\": \"P/219/5515/26/3854847/00\",\n      \"provider_policy\": \"policies/00000000-0000-0000-0000-000000000000.pdf\",\n      \"policy_url\": \"https://<object-storage-host>/<bucket>/policies/00000000-0000-0000-0000-000000000000.pdf\",\n      \"invoice_url\": \"https://<object-storage-host>/<bucket>/policies/00000000-0000-0000-0000-000000000000_invoice.pdf\",\n      \"payment_link\": \"https://portal.yasmina.ai/short/XXXXX\",\n      \"redirect_url\": \"https://your-site.example/insurance-complete?order_id=12345\",\n      \"start_date\": \"2026-10-02\",\n      \"expiration_date\": \"2027-10-01\",\n      \"created_at\": \"2026-10-01T08:24:11Z\",\n      \"purchased_at\": \"2026-10-01T08:26:58Z\",\n      \"uploaded_at\": \"2026-10-01T08:27:12Z\",\n      \"meta_data\": {\n        \"insurance_type\": \"Comprehensive\",\n        \"insurance_company\": \"Malath\",\n        \"quote_request_id\": 999,\n        \"quote_reference_id\": \"00000000-0000-0000-0000-000000000000\",\n        \"quote_price_id\": \"00000000-0000-0000-0000-000000000000\",\n        \"quote_expiry_date\": \"2026-10-02T00:14:23Z\",\n        \"policy_start_date\": \"2026-10-02\",\n        \"new_owner_id\": \"1xxxxxxxxx\",\n        \"previous_owner_id\": \"7xxxxxxxxx\",\n        \"car_sequence_number\": 123456789,\n        \"iban\": \"SAxxxxxxxxxxxxxxxxxxxxxx\",\n        \"benefits\": [\n          \"benefits\"\n        ]\n      }\n    }\n  ],\n  \"first_page_url\": \"first_page_url\",\n  \"from\": 1,\n  \"last_page\": 1,\n  \"last_page_url\": \"last_page_url\",\n  \"links\": [\n    {\n      \"url\": \"url\",\n      \"label\": \"label\",\n      \"active\": true\n    }\n  ],\n  \"next_page_url\": \"next_page_url\",\n  \"path\": \"path\",\n  \"per_page\": 1,\n  \"prev_page_url\": \"prev_page_url\",\n  \"to\": 1,\n  \"total\": 1,\n  \"aggregates\": {\n    \"total_count\": 12,\n    \"total_price\": 42850.75,\n    \"by_month\": {\n      \"2026-06\": {\n        \"count\": 12,\n        \"total_price\": 42850.75\n      }\n    }\n  }\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -242,7 +498,7 @@
       },
       "response": {
         "status": 201,
-        "body": "{\n  \"id\": 1,\n  \"meta_data\": {\n    \"key\": \"value\"\n  },\n  \"start_date\": \"start_date\",\n  \"provider_policy_id\": 1,\n  \"provider_policy\": \"provider_policy\",\n  \"order_status\": 1,\n  \"approval_status\": 1,\n  \"end_date\": \"end_date\",\n  \"is_claimed\": true,\n  \"created_at\": \"created_at\",\n  \"uploaded_at\": \"2024-01-15T09:30:00Z\",\n  \"updated_at\": \"updated_at\",\n  \"client_id\": \"client_id\",\n  \"canceled_at\": \"canceled_at\",\n  \"invoice\": \"invoice\",\n  \"cancellation_document\": \"cancellation_document\"\n}",
+        "body": "{\n  \"id\": 1234,\n  \"status\": 1,\n  \"price\": 6770.51,\n  \"product_id\": 6,\n  \"provider_policy_id\": \"P/219/5515/26/3854847/00\",\n  \"provider_policy\": \"policies/00000000-0000-0000-0000-000000000000.pdf\",\n  \"policy_url\": \"https://<object-storage-host>/<bucket>/policies/00000000-0000-0000-0000-000000000000.pdf\",\n  \"invoice_url\": \"https://<object-storage-host>/<bucket>/policies/00000000-0000-0000-0000-000000000000_invoice.pdf\",\n  \"payment_link\": \"https://portal.yasmina.ai/short/XXXXX\",\n  \"redirect_url\": \"https://your-site.example/insurance-complete?order_id=12345\",\n  \"start_date\": \"2026-10-02\",\n  \"expiration_date\": \"2027-10-01\",\n  \"created_at\": \"2026-10-01T08:24:11Z\",\n  \"purchased_at\": \"2026-10-01T08:26:58Z\",\n  \"uploaded_at\": \"2026-10-01T08:27:12Z\",\n  \"meta_data\": {\n    \"insurance_type\": \"Comprehensive\",\n    \"insurance_company\": \"Malath\",\n    \"quote_request_id\": 999,\n    \"quote_reference_id\": \"00000000-0000-0000-0000-000000000000\",\n    \"quote_price_id\": \"00000000-0000-0000-0000-000000000000\",\n    \"quote_expiry_date\": \"2026-10-02T00:14:23Z\",\n    \"policy_start_date\": \"2026-10-02\",\n    \"new_owner_id\": \"1xxxxxxxxx\",\n    \"previous_owner_id\": \"7xxxxxxxxx\",\n    \"car_sequence_number\": 123456789,\n    \"custom_number\": \"custom_number\",\n    \"iban\": \"SAxxxxxxxxxxxxxxxxxxxxxx\",\n    \"benefits\": [\n      \"benefits\"\n    ]\n  }\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -323,6 +579,6 @@
     }
   ],
   "meta": {
-    "total": 9
+    "total": 16
   }
 }

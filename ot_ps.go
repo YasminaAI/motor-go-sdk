@@ -15,6 +15,7 @@ var (
 	postIssueOtpRequestFieldQuoteRequestID   = big.NewInt(1 << 3)
 	postIssueOtpRequestFieldQuoteReferenceID = big.NewInt(1 << 4)
 	postIssueOtpRequestFieldQuotePriceID     = big.NewInt(1 << 5)
+	postIssueOtpRequestFieldIban             = big.NewInt(1 << 6)
 )
 
 type PostIssueOtpRequest struct {
@@ -30,16 +31,20 @@ type PostIssueOtpRequest struct {
 	QuoteReferenceID string `json:"quote_reference_id" url:"-"`
 	// Unique identifier for the quote price ID that exists inside a quote item (coming from POST /quote-requests)
 	QuotePriceID string `json:"quote_price_id" url:"-"`
+	// The customer's Saudi IBAN: SA followed by 22 alphanumeric characters, no spaces. It must be a valid Saudi IBAN (correct check digits), so made-up values are rejected. It is sent to the insurance provider with the payment OTP request and used to transfer claim settlements and refunds to the customer; the account is never charged.
+	Iban string `json:"iban" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
 }
 
 func (p *PostIssueOtpRequest) require(field *big.Int) {
-	if p.explicitFields == nil {
-		p.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if p.explicitFields != nil {
+		next.Set(p.explicitFields)
 	}
-	p.explicitFields.Or(p.explicitFields, field)
+	next.Or(next, field)
+	p.explicitFields = next
 }
 
 // SetEmail sets the Email field and marks it as non-optional;
@@ -84,6 +89,13 @@ func (p *PostIssueOtpRequest) SetQuotePriceID(quotePriceID string) {
 	p.require(postIssueOtpRequestFieldQuotePriceID)
 }
 
+// SetIban sets the Iban field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PostIssueOtpRequest) SetIban(iban string) {
+	p.Iban = iban
+	p.require(postIssueOtpRequestFieldIban)
+}
+
 func (p *PostIssueOtpRequest) UnmarshalJSON(data []byte) error {
 	type unmarshaler PostIssueOtpRequest
 	var body unmarshaler
@@ -116,7 +128,7 @@ type PostQuoteOtpRequest struct {
 	Email string `json:"email" url:"-"`
 	// Phone number starting with 05 and containing 10 digits
 	Phone string `json:"phone" url:"-"`
-	// National ID or Iqama ID of the car owner (10 digits)
+	// National ID or Iqama ID of the car owner (10 digits). For a company buyer, the authorized person's ID: they receive and enter the code.
 	OwnerID string `json:"owner_id" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -124,10 +136,12 @@ type PostQuoteOtpRequest struct {
 }
 
 func (p *PostQuoteOtpRequest) require(field *big.Int) {
-	if p.explicitFields == nil {
-		p.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if p.explicitFields != nil {
+		next.Set(p.explicitFields)
 	}
-	p.explicitFields.Or(p.explicitFields, field)
+	next.Or(next, field)
+	p.explicitFields = next
 }
 
 // SetEmail sets the Email field and marks it as non-optional;

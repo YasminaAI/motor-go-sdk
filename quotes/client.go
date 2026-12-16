@@ -34,6 +34,15 @@ func NewClient(options *core.RequestOptions) *Client {
 	}
 }
 
+// Example:
+//
+//	request := &motorgosdk.GetQuoteRequestsIDRequest{
+//	    ID: 1,
+//	}
+//	_, err := client.Quotes.ShowQuote(
+//	    context.TODO(),
+//	    request,
+//	)
 func (c *Client) ShowQuote(
 	ctx context.Context,
 	request *motorgosdk.GetQuoteRequestsIDRequest,
@@ -50,6 +59,15 @@ func (c *Client) ShowQuote(
 	return response.Body, nil
 }
 
+// Example:
+//
+//	request := &motorgosdk.DeleteQuoteRequestsIDRequest{
+//	    ID: 1,
+//	}
+//	_, err := client.Quotes.DeleteQuote(
+//	    context.TODO(),
+//	    request,
+//	)
 func (c *Client) DeleteQuote(
 	ctx context.Context,
 	request *motorgosdk.DeleteQuoteRequestsIDRequest,
@@ -66,6 +84,33 @@ func (c *Client) DeleteQuote(
 	return response.Body, nil
 }
 
+// Example:
+//
+//	request := &motorgosdk.GetQuoteRequestsRequest{
+//	    OwnerID: motorgosdk.String(
+//	        "1234567890",
+//	    ),
+//	    DateFrom: motorgosdk.Time(
+//	        motorgosdk.MustParseDate(
+//	            "2026-06-01",
+//	        ),
+//	    ),
+//	    DateTo: motorgosdk.Time(
+//	        motorgosdk.MustParseDate(
+//	            "2026-06-30",
+//	        ),
+//	    ),
+//	    PerPage: motorgosdk.Int(
+//	        10,
+//	    ),
+//	    IncludeAggregates: motorgosdk.Bool(
+//	        true,
+//	    ),
+//	}
+//	_, err := client.Quotes.ListQuotes(
+//	    context.TODO(),
+//	    request,
+//	)
 func (c *Client) ListQuotes(
 	ctx context.Context,
 	request *motorgosdk.GetQuoteRequestsRequest,
@@ -84,12 +129,90 @@ func (c *Client) ListQuotes(
 
 // For getting prices with benefits.
 // The Quote IDs can be used later to issue a policy
+//
+// Example:
+//
+//	request := &motorgosdk.PostQuoteRequestsRequest{
+//	    Otp: "1234",
+//	    OwnerID: "7001234567",
+//	    AuthorizedPersonID: motorgosdk.String(
+//	        "1012345678",
+//	    ),
+//	    Email: "fleet@example.com",
+//	    Phone: "0500000000",
+//	    CarSequenceNumber: motorgosdk.String(
+//	        "123456789",
+//	    ),
+//	    IsOwnershipTransfer: motorgosdk.Bool(
+//	        false,
+//	    ),
+//	    CarEstimatedCost: 45000,
+//	    CarModelYear: motorgosdk.Int(
+//	        2024,
+//	    ),
+//	    Drivers: []*motorgosdk.PostQuoteRequestsRequestDriversItem{
+//	        &motorgosdk.PostQuoteRequestsRequestDriversItem{
+//	            OwnerID: "2345678901",
+//	            Birthdate: motorgosdk.MustParseDate(
+//	                "1990-03-15",
+//	            ),
+//	            DrivingPercentage: 100,
+//	        },
+//	    },
+//	}
+//	_, err := client.Quotes.RequestQuotes(
+//	    context.TODO(),
+//	    request,
+//	)
 func (c *Client) RequestQuotes(
 	ctx context.Context,
 	request *motorgosdk.PostQuoteRequestsRequest,
 	opts ...option.RequestOption,
 ) (*motorgosdk.QuoteResponse, error) {
 	response, err := c.WithRawResponse.RequestQuotes(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Uploads the five vehicle photos required for comprehensive cover and registers them with the insurance provider against the selected quote. Call it before requesting the payment OTP: the provider downloads and checks every image during this call, so a photo it cannot read is rejected while the customer can still retake it, rather than after they have paid. All five are required together — a partial set is rejected. The provider keeps the first set of photos it accepts for a vehicle, so a later upload for the same vehicle still returns 200 with `already_registered: true` and leaves the registered photos as they are. The quote_price_id must belong to a comprehensive quote. In the embedded flow, photos stored with Store vehicle photos for an embed session are registered by the embed itself; you do not call this endpoint.
+//
+// Example:
+//
+//	request := &motorgosdk.PostQuoteRequestsIDAttachmentsRequest{
+//	    ID: 11,
+//	    Front: strings.NewReader(
+//	        "",
+//	    ),
+//	    Back: strings.NewReader(
+//	        "",
+//	    ),
+//	    Right: strings.NewReader(
+//	        "",
+//	    ),
+//	    Left: strings.NewReader(
+//	        "",
+//	    ),
+//	    Chassis: strings.NewReader(
+//	        "",
+//	    ),
+//	    QuotePriceID: "quote_price_id",
+//	}
+//	_, err := client.Quotes.UploadVehiclePhotos(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) UploadVehiclePhotos(
+	ctx context.Context,
+	request *motorgosdk.PostQuoteRequestsIDAttachmentsRequest,
+	opts ...option.RequestOption,
+) (*motorgosdk.PostQuoteRequestsIDAttachmentsResponse, error) {
+	response, err := c.WithRawResponse.UploadVehiclePhotos(
 		ctx,
 		request,
 		opts...,

@@ -4,17 +4,21 @@ package client
 
 import (
 	core "github.com/YasminaAI/motor-go-sdk/core"
+	embedsessions "github.com/YasminaAI/motor-go-sdk/embedsessions"
 	internal "github.com/YasminaAI/motor-go-sdk/internal"
 	option "github.com/YasminaAI/motor-go-sdk/option"
 	otps "github.com/YasminaAI/motor-go-sdk/otps"
 	policies "github.com/YasminaAI/motor-go-sdk/policies"
 	quotes "github.com/YasminaAI/motor-go-sdk/quotes"
+	vehiclelookups "github.com/YasminaAI/motor-go-sdk/vehiclelookups"
 )
 
 type Client struct {
-	Quotes   *quotes.Client
-	Policies *policies.Client
-	OtPs     *otps.Client
+	VehicleLookups *vehiclelookups.Client
+	Quotes         *quotes.Client
+	EmbedSessions  *embedsessions.Client
+	Policies       *policies.Client
+	OtPs           *otps.Client
 
 	options *core.RequestOptions
 	baseURL string
@@ -24,11 +28,13 @@ type Client struct {
 func NewClient(opts ...option.RequestOption) *Client {
 	options := core.NewRequestOptions(opts...)
 	return &Client{
-		Quotes:   quotes.NewClient(options),
-		Policies: policies.NewClient(options),
-		OtPs:     otps.NewClient(options),
-		options:  options,
-		baseURL:  options.BaseURL,
+		VehicleLookups: vehiclelookups.NewClient(options),
+		Quotes:         quotes.NewClient(options),
+		EmbedSessions:  embedsessions.NewClient(options),
+		Policies:       policies.NewClient(options),
+		OtPs:           otps.NewClient(options),
+		options:        options,
+		baseURL:        options.BaseURL,
 		caller: internal.NewCaller(
 			&internal.CallerParams{
 				Client:         options.HTTPClient,

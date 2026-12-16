@@ -6,6 +6,7 @@ import (
 	json "encoding/json"
 	fmt "fmt"
 	internal "github.com/YasminaAI/motor-go-sdk/internal"
+	io "io"
 	big "math/big"
 	time "time"
 )
@@ -22,10 +23,12 @@ type DeleteQuoteRequestsIDRequest struct {
 }
 
 func (d *DeleteQuoteRequestsIDRequest) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetID sets the ID field and marks it as non-optional;
@@ -36,13 +39,16 @@ func (d *DeleteQuoteRequestsIDRequest) SetID(id int) {
 }
 
 var (
-	getQuoteRequestsRequestFieldDateFrom          = big.NewInt(1 << 0)
-	getQuoteRequestsRequestFieldDateTo            = big.NewInt(1 << 1)
-	getQuoteRequestsRequestFieldPerPage           = big.NewInt(1 << 2)
-	getQuoteRequestsRequestFieldIncludeAggregates = big.NewInt(1 << 3)
+	getQuoteRequestsRequestFieldOwnerID           = big.NewInt(1 << 0)
+	getQuoteRequestsRequestFieldDateFrom          = big.NewInt(1 << 1)
+	getQuoteRequestsRequestFieldDateTo            = big.NewInt(1 << 2)
+	getQuoteRequestsRequestFieldPerPage           = big.NewInt(1 << 3)
+	getQuoteRequestsRequestFieldIncludeAggregates = big.NewInt(1 << 4)
 )
 
 type GetQuoteRequestsRequest struct {
+	// Returns only the quote requests of this owner: the `owner_id` you sent when you requested the quotes.
+	OwnerID *string `json:"-" url:"owner_id,omitempty"`
 	// Inclusive lower bound for quote request creation date.
 	DateFrom *time.Time `json:"-" url:"date_from,omitempty" format:"date"`
 	// Inclusive upper bound for quote request creation date.
@@ -57,10 +63,19 @@ type GetQuoteRequestsRequest struct {
 }
 
 func (g *GetQuoteRequestsRequest) require(field *big.Int) {
-	if g.explicitFields == nil {
-		g.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
 	}
-	g.explicitFields.Or(g.explicitFields, field)
+	next.Or(next, field)
+	g.explicitFields = next
+}
+
+// SetOwnerID sets the OwnerID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetQuoteRequestsRequest) SetOwnerID(ownerID *string) {
+	g.OwnerID = ownerID
+	g.require(getQuoteRequestsRequestFieldOwnerID)
 }
 
 // SetDateFrom sets the DateFrom field and marks it as non-optional;
@@ -95,17 +110,21 @@ var (
 	postQuoteRequestsRequestFieldAcceptLanguage      = big.NewInt(1 << 0)
 	postQuoteRequestsRequestFieldOtp                 = big.NewInt(1 << 1)
 	postQuoteRequestsRequestFieldOwnerID             = big.NewInt(1 << 2)
-	postQuoteRequestsRequestFieldEmail               = big.NewInt(1 << 3)
-	postQuoteRequestsRequestFieldPhone               = big.NewInt(1 << 4)
-	postQuoteRequestsRequestFieldBirthdate           = big.NewInt(1 << 5)
-	postQuoteRequestsRequestFieldCarSequenceNumber   = big.NewInt(1 << 6)
-	postQuoteRequestsRequestFieldCustomNumber        = big.NewInt(1 << 7)
-	postQuoteRequestsRequestFieldIsOwnershipTransfer = big.NewInt(1 << 8)
-	postQuoteRequestsRequestFieldCurrentCarOwnerID   = big.NewInt(1 << 9)
-	postQuoteRequestsRequestFieldCarEstimatedCost    = big.NewInt(1 << 10)
-	postQuoteRequestsRequestFieldCarModelYear        = big.NewInt(1 << 11)
-	postQuoteRequestsRequestFieldStartDate           = big.NewInt(1 << 12)
-	postQuoteRequestsRequestFieldDrivers             = big.NewInt(1 << 13)
+	postQuoteRequestsRequestFieldAuthorizedPersonID  = big.NewInt(1 << 3)
+	postQuoteRequestsRequestFieldEmail               = big.NewInt(1 << 4)
+	postQuoteRequestsRequestFieldPhone               = big.NewInt(1 << 5)
+	postQuoteRequestsRequestFieldBirthdate           = big.NewInt(1 << 6)
+	postQuoteRequestsRequestFieldCarSequenceNumber   = big.NewInt(1 << 7)
+	postQuoteRequestsRequestFieldCustomNumber        = big.NewInt(1 << 8)
+	postQuoteRequestsRequestFieldMakerCode           = big.NewInt(1 << 9)
+	postQuoteRequestsRequestFieldModelCode           = big.NewInt(1 << 10)
+	postQuoteRequestsRequestFieldBodyTypeCode        = big.NewInt(1 << 11)
+	postQuoteRequestsRequestFieldIsOwnershipTransfer = big.NewInt(1 << 12)
+	postQuoteRequestsRequestFieldCurrentCarOwnerID   = big.NewInt(1 << 13)
+	postQuoteRequestsRequestFieldCarEstimatedCost    = big.NewInt(1 << 14)
+	postQuoteRequestsRequestFieldCarModelYear        = big.NewInt(1 << 15)
+	postQuoteRequestsRequestFieldStartDate           = big.NewInt(1 << 16)
+	postQuoteRequestsRequestFieldDrivers             = big.NewInt(1 << 17)
 )
 
 type PostQuoteRequestsRequest struct {
@@ -113,21 +132,29 @@ type PostQuoteRequestsRequest struct {
 	AcceptLanguage *PostQuoteRequestsRequestAcceptLanguage `json:"-" url:"-"`
 	// The OTP received by the customer from the Request OTP API
 	Otp string `json:"otp" url:"-"`
-	// Owner ID must be 10 digits starting with 1, 2, or 7
+	// The buyer's ID, 10 digits. For a person: a national ID (starts with 1 for Saudi nationals) or an Iqama ID (starts with 2 for residents). For a company (SME Motor): its Commercial Registration number (starts with 7), together with authorized_person_id and drivers.
 	OwnerID string `json:"owner_id" url:"-"`
+	// Company buyer only (owner_id starts with 7), and required then: the national ID or Iqama ID of the person authorized to act for the company, who verifies by OTP and signs. Not accepted for an individual buyer.
+	AuthorizedPersonID *string `json:"authorized_person_id,omitempty" url:"-"`
 	// Email address must be valid and belongs to the customer
-	Email *string `json:"email,omitempty" url:"-"`
+	Email string `json:"email" url:"-"`
 	// Phone number must start with 05 and be 10 digits
 	Phone string `json:"phone" url:"-"`
-	// Birthdate in YYYY-MM-DD format
-	Birthdate time.Time `json:"birthdate" url:"-" format:"date"`
-	// Car sequence number must be 8 or 9 digits
+	// Individual buyer only, and required then: the owner's birthdate in YYYY-MM-DD format. For a Saudi national ID (starts with 1) give the Hijri (Umm al-Qura) date printed on the ID, for example 1409-09-14; for an Iqama ID (starts with 2) give a Gregorian date. The owner must be between 18 and 110 years old. A company buyer (owner_id starts with 7) has no birthdate: each of its drivers carries their own, and one sent for a company is ignored.
+	Birthdate *time.Time `json:"birthdate,omitempty" url:"-" format:"date"`
+	// Car sequence number must be 5 to 10 digits
 	CarSequenceNumber *string `json:"car_sequence_number,omitempty" url:"-"`
-	// Custom car number between 1000000 and 9999999999 (for newly imported cars)
+	// Customs card number between 100000 and 9999999999 for an imported vehicle. When provided, maker_code, model_code, and body_type_code are required, and car_sequence_number must be omitted.
 	CustomNumber *string `json:"custom_number,omitempty" url:"-"`
+	// Required with custom_number. Use a code returned by GET /vehicle-makers.
+	MakerCode *int `json:"maker_code,omitempty" url:"-"`
+	// Required with custom_number. Use a code returned by GET /vehicle-models for the selected maker_code.
+	ModelCode *int `json:"model_code,omitempty" url:"-"`
+	// Required with custom_number. Use a code returned by GET /vehicle-body-types.
+	BodyTypeCode *int `json:"body_type_code,omitempty" url:"-"`
 	// Indicates if the ownership is being transferred
 	IsOwnershipTransfer *bool `json:"is_ownership_transfer,omitempty" url:"-"`
-	// Required if is_ownership_transfer is true; 10 digits starting with 1,2,7
+	// Required if is_ownership_transfer is true; the current owner's national ID (starts with 1) or Iqama ID (starts with 2). Must be exactly 10 digits.
 	CurrentCarOwnerID *string `json:"current_car_owner_id,omitempty" url:"-"`
 	// Estimated cost of the car
 	CarEstimatedCost float64 `json:"car_estimated_cost" url:"-"`
@@ -135,7 +162,7 @@ type PostQuoteRequestsRequest struct {
 	CarModelYear *int `json:"car_model_year,omitempty" url:"-"`
 	// Desired policy start date in YYYY-MM-DD. Must be between tomorrow and 28 days from today (inclusive). The platform validates this range server-side.
 	StartDate *time.Time `json:"start_date,omitempty" url:"-" format:"date"`
-	// List of drivers for the vehicle. When provided, the sum of all driving_percentage values must equal 100, and the owner must be included among the drivers.
+	// List of drivers for the vehicle, up to four. Optional for an individual buyer: when provided, the owner must be among the drivers with at least 25%; when omitted, the owner is the sole driver at 100%. Required for a company buyer (owner_id starts with 7), with at least one driver: a company cannot drive, and its authorized person is not assumed to drive, so list exactly who does. In both cases the driving_percentage values must add up to 100.
 	Drivers []*PostQuoteRequestsRequestDriversItem `json:"drivers,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -143,10 +170,12 @@ type PostQuoteRequestsRequest struct {
 }
 
 func (p *PostQuoteRequestsRequest) require(field *big.Int) {
-	if p.explicitFields == nil {
-		p.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if p.explicitFields != nil {
+		next.Set(p.explicitFields)
 	}
-	p.explicitFields.Or(p.explicitFields, field)
+	next.Or(next, field)
+	p.explicitFields = next
 }
 
 // SetAcceptLanguage sets the AcceptLanguage field and marks it as non-optional;
@@ -170,9 +199,16 @@ func (p *PostQuoteRequestsRequest) SetOwnerID(ownerID string) {
 	p.require(postQuoteRequestsRequestFieldOwnerID)
 }
 
+// SetAuthorizedPersonID sets the AuthorizedPersonID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PostQuoteRequestsRequest) SetAuthorizedPersonID(authorizedPersonID *string) {
+	p.AuthorizedPersonID = authorizedPersonID
+	p.require(postQuoteRequestsRequestFieldAuthorizedPersonID)
+}
+
 // SetEmail sets the Email field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (p *PostQuoteRequestsRequest) SetEmail(email *string) {
+func (p *PostQuoteRequestsRequest) SetEmail(email string) {
 	p.Email = email
 	p.require(postQuoteRequestsRequestFieldEmail)
 }
@@ -186,7 +222,7 @@ func (p *PostQuoteRequestsRequest) SetPhone(phone string) {
 
 // SetBirthdate sets the Birthdate field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (p *PostQuoteRequestsRequest) SetBirthdate(birthdate time.Time) {
+func (p *PostQuoteRequestsRequest) SetBirthdate(birthdate *time.Time) {
 	p.Birthdate = birthdate
 	p.require(postQuoteRequestsRequestFieldBirthdate)
 }
@@ -203,6 +239,27 @@ func (p *PostQuoteRequestsRequest) SetCarSequenceNumber(carSequenceNumber *strin
 func (p *PostQuoteRequestsRequest) SetCustomNumber(customNumber *string) {
 	p.CustomNumber = customNumber
 	p.require(postQuoteRequestsRequestFieldCustomNumber)
+}
+
+// SetMakerCode sets the MakerCode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PostQuoteRequestsRequest) SetMakerCode(makerCode *int) {
+	p.MakerCode = makerCode
+	p.require(postQuoteRequestsRequestFieldMakerCode)
+}
+
+// SetModelCode sets the ModelCode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PostQuoteRequestsRequest) SetModelCode(modelCode *int) {
+	p.ModelCode = modelCode
+	p.require(postQuoteRequestsRequestFieldModelCode)
+}
+
+// SetBodyTypeCode sets the BodyTypeCode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PostQuoteRequestsRequest) SetBodyTypeCode(bodyTypeCode *int) {
+	p.BodyTypeCode = bodyTypeCode
+	p.require(postQuoteRequestsRequestFieldBodyTypeCode)
 }
 
 // SetIsOwnershipTransfer sets the IsOwnershipTransfer field and marks it as non-optional;
@@ -248,12 +305,20 @@ func (p *PostQuoteRequestsRequest) SetDrivers(drivers []*PostQuoteRequestsReques
 }
 
 func (p *PostQuoteRequestsRequest) UnmarshalJSON(data []byte) error {
-	type unmarshaler PostQuoteRequestsRequest
-	var body unmarshaler
+	type embed PostQuoteRequestsRequest
+	var body = struct {
+		embed
+		Birthdate *internal.Date `json:"birthdate,omitempty"`
+		StartDate *internal.Date `json:"start_date,omitempty"`
+	}{
+		embed: embed(*p),
+	}
 	if err := json.Unmarshal(data, &body); err != nil {
 		return err
 	}
-	*p = PostQuoteRequestsRequest(body)
+	*p = PostQuoteRequestsRequest(body.embed)
+	p.Birthdate = body.Birthdate.TimePtr()
+	p.StartDate = body.StartDate.TimePtr()
 	return nil
 }
 
@@ -261,11 +326,11 @@ func (p *PostQuoteRequestsRequest) MarshalJSON() ([]byte, error) {
 	type embed PostQuoteRequestsRequest
 	var marshaler = struct {
 		embed
-		Birthdate *internal.Date `json:"birthdate"`
+		Birthdate *internal.Date `json:"birthdate,omitempty"`
 		StartDate *internal.Date `json:"start_date,omitempty"`
 	}{
 		embed:     embed(*p),
-		Birthdate: internal.NewDate(p.Birthdate),
+		Birthdate: internal.NewOptionalDate(p.Birthdate),
 		StartDate: internal.NewOptionalDate(p.StartDate),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
@@ -284,10 +349,12 @@ type GetQuoteRequestsIDRequest struct {
 }
 
 func (g *GetQuoteRequestsIDRequest) require(field *big.Int) {
-	if g.explicitFields == nil {
-		g.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
 	}
-	g.explicitFields.Or(g.explicitFields, field)
+	next.Or(next, field)
+	g.explicitFields = next
 }
 
 // SetID sets the ID field and marks it as non-optional;
@@ -307,15 +374,27 @@ var (
 	benefitFieldURL            = big.NewInt(1 << 6)
 )
 
+// benefitNullableFields maps the wire names of Benefit's nullable fields (required or optional) to their field bits.
+var benefitNullableFields = map[string]*big.Int{
+	"url": benefitFieldURL,
+}
+
+// An add-on attached to a provider quote. `amount` tells the two kinds apart: `0` means the benefit is already included in the cover at no extra cost and must not be sent when issuing; a value greater than `0` means it is optional and is only added if you send its `quote_benefit_id` in the `benefits` array of the Issue Policy API.
 type Benefit struct {
+	// Identifies this benefit on this quote. Send the IDs of the paid benefits the customer selected as the `benefits` array when issuing. The same benefit on another provider's quote has a different ID.
 	QuoteBenefitID *string `json:"quote_benefit_id,omitempty" url:"quote_benefit_id,omitempty"`
-	ID             *string `json:"id,omitempty" url:"id,omitempty"`
-	Name           *string `json:"name,omitempty" url:"name,omitempty"`
+	// The provider's benefit code. Stable across quote requests, so it is the right key for mapping benefits to your own copy and icons, or for remembering a customer's preferences.
+	ID *string `json:"id,omitempty" url:"id,omitempty"`
+	// English name of the benefit.
+	Name *string `json:"name,omitempty" url:"name,omitempty"`
 	// Arabic name of the benefit. Use this field instead of `name` when rendering Arabic UIs.
-	NameAr *string  `json:"name_ar,omitempty" url:"name_ar,omitempty"`
+	NameAr *string `json:"name_ar,omitempty" url:"name_ar,omitempty"`
+	// Price of the benefit in SAR, excluding VAT. `0` means the benefit is included with the cover at no extra cost.
 	Amount *float64 `json:"amount,omitempty" url:"amount,omitempty"`
-	Vat    *float64 `json:"vat,omitempty" url:"vat,omitempty"`
-	URL    *string  `json:"url,omitempty" url:"url,omitempty"`
+	// VAT on `amount`, in SAR. `0` for included benefits.
+	Vat *float64 `json:"vat,omitempty" url:"vat,omitempty"`
+	// Provider link to the benefit's terms, when one is supplied. Usually `null`.
+	URL *string `json:"url,omitempty" url:"url,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -381,10 +460,12 @@ func (b *Benefit) GetExtraProperties() map[string]interface{} {
 }
 
 func (b *Benefit) require(field *big.Int) {
-	if b.explicitFields == nil {
-		b.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
 	}
-	b.explicitFields.Or(b.explicitFields, field)
+	next.Or(next, field)
+	b.explicitFields = next
 }
 
 // SetQuoteBenefitID sets the QuoteBenefitID field and marks it as non-optional;
@@ -448,6 +529,13 @@ func (b *Benefit) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	b.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, benefitNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		b.require(presentFields)
+	}
 	b.rawJSON = json.RawMessage(data)
 	return nil
 }
@@ -479,6 +567,346 @@ func (b *Benefit) String() string {
 }
 
 var (
+	companyQuoteFieldQuoteReferenceID       = big.NewInt(1 << 0)
+	companyQuoteFieldCompanyName            = big.NewInt(1 << 1)
+	companyQuoteFieldCompanyNameAr          = big.NewInt(1 << 2)
+	companyQuoteFieldCompanyLogoURL         = big.NewInt(1 << 3)
+	companyQuoteFieldSquareCompanyLogoURL   = big.NewInt(1 << 4)
+	companyQuoteFieldCompanyLogo            = big.NewInt(1 << 5)
+	companyQuoteFieldType                   = big.NewInt(1 << 6)
+	companyQuoteFieldInsuranceTypeDisplay   = big.NewInt(1 << 7)
+	companyQuoteFieldInsuranceTypeDisplayAr = big.NewInt(1 << 8)
+	companyQuoteFieldFixType                = big.NewInt(1 << 9)
+	companyQuoteFieldVehicleEstimatedValue  = big.NewInt(1 << 10)
+	companyQuoteFieldQuoteExpiryDate        = big.NewInt(1 << 11)
+	companyQuoteFieldPrices                 = big.NewInt(1 << 12)
+	companyQuoteFieldBenefits               = big.NewInt(1 << 13)
+)
+
+// One offer from one insurance provider. The same company can appear several times in `quotes`: each entry is a distinct combination of cover type (`type`) and repair type (`fix_type`), with its own reference, prices and benefits. Group by `company_name` if you want one card per company.
+type CompanyQuote struct {
+	// The provider's identifier for this offer. Send it as `quote_reference_id` to the Issue Policy OTP API and the Issue Policy API. It is unique per offer, not per company.
+	QuoteReferenceID *string `json:"quote_reference_id,omitempty" url:"quote_reference_id,omitempty"`
+	// English name of the insurance company.
+	CompanyName *string `json:"company_name,omitempty" url:"company_name,omitempty"`
+	// Arabic name of the insurance company. Use this field instead of `company_name` when rendering Arabic UIs. Falls back to the English name for companies that are not yet mapped.
+	CompanyNameAr *string `json:"company_name_ar,omitempty" url:"company_name_ar,omitempty"`
+	// Absolute CDN URL of the company's wide logo, for quote cards. Empty string when no logo is on file. The CDN host differs between sandbox and production — render the URL as returned rather than rebuilding it.
+	CompanyLogoURL *string `json:"company_logo_url,omitempty" url:"company_logo_url,omitempty"`
+	// Absolute CDN URL of the company's square logo, for avatars and list rows. Empty string when none is on file.
+	SquareCompanyLogoURL *string `json:"square_company_logo_url,omitempty" url:"square_company_logo_url,omitempty"`
+	// Deprecated. A path relative to Yasmina's own web app rather than a usable URL. Kept for backward compatibility — use `company_logo_url`.
+	CompanyLogo *string `json:"company_logo,omitempty" url:"company_logo,omitempty"`
+	// Normalised cover category, and the field to filter and group on. `Comprehensive` covers the customer's own vehicle as well as third parties, `TPL` is third-party liability only, and `TPL +` covers every enhanced third-party product regardless of what the provider calls it.
+	Type *CompanyQuoteType `json:"type,omitempty" url:"type,omitempty"`
+	// The provider's own wording for the product, unnormalised (e.g. "TPL Plus", "TPL + OD", "Wafi Smart"). Show this to the customer; filter on `type`.
+	InsuranceTypeDisplay *string `json:"insurance_type_display,omitempty" url:"insurance_type_display,omitempty"`
+	// Arabic translation of `insurance_type_display`. Use this field for Arabic UIs. Falls back to the English value for provider-specific products that do not have a translation.
+	InsuranceTypeDisplayAr *string `json:"insurance_type_display_ar,omitempty" url:"insurance_type_display_ar,omitempty"`
+	// Where a claim is repaired: `Agency` (the manufacturer's authorised dealer, more expensive) or `workshop` (an approved independent garage). Empty on TPL quotes, which carry no own-damage repair. This is the usual reason two quotes from the same company differ in price.
+	FixType *string `json:"fix_type,omitempty" url:"fix_type,omitempty"`
+	// The vehicle value this quote was priced against, in SAR — the provider's own valuation, falling back to the `car_estimated_cost` you sent when the provider does not return one. On Comprehensive quotes it is the ceiling of an own-damage payout.
+	VehicleEstimatedValue *float64 `json:"vehicle_estimated_value,omitempty" url:"vehicle_estimated_value,omitempty"`
+	// When the provider's offer lapses. Validity varies by provider and product, from days to months. After this moment the offer can no longer be issued — request fresh quotes instead of replaying a stored response.
+	QuoteExpiryDate *time.Time `json:"quote_expiry_date,omitempty" url:"quote_expiry_date,omitempty"`
+	// The price options for this quote, one per deductible.
+	Prices []*QuotePrice `json:"prices,omitempty" url:"prices,omitempty"`
+	// The benefits attached to this quote, both the ones included in the cover (`amount` = 0) and the optional paid extras (`amount` > 0).
+	Benefits []*Benefit `json:"benefits,omitempty" url:"benefits,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CompanyQuote) GetQuoteReferenceID() *string {
+	if c == nil {
+		return nil
+	}
+	return c.QuoteReferenceID
+}
+
+func (c *CompanyQuote) GetCompanyName() *string {
+	if c == nil {
+		return nil
+	}
+	return c.CompanyName
+}
+
+func (c *CompanyQuote) GetCompanyNameAr() *string {
+	if c == nil {
+		return nil
+	}
+	return c.CompanyNameAr
+}
+
+func (c *CompanyQuote) GetCompanyLogoURL() *string {
+	if c == nil {
+		return nil
+	}
+	return c.CompanyLogoURL
+}
+
+func (c *CompanyQuote) GetSquareCompanyLogoURL() *string {
+	if c == nil {
+		return nil
+	}
+	return c.SquareCompanyLogoURL
+}
+
+func (c *CompanyQuote) GetCompanyLogo() *string {
+	if c == nil {
+		return nil
+	}
+	return c.CompanyLogo
+}
+
+func (c *CompanyQuote) GetType() *CompanyQuoteType {
+	if c == nil {
+		return nil
+	}
+	return c.Type
+}
+
+func (c *CompanyQuote) GetInsuranceTypeDisplay() *string {
+	if c == nil {
+		return nil
+	}
+	return c.InsuranceTypeDisplay
+}
+
+func (c *CompanyQuote) GetInsuranceTypeDisplayAr() *string {
+	if c == nil {
+		return nil
+	}
+	return c.InsuranceTypeDisplayAr
+}
+
+func (c *CompanyQuote) GetFixType() *string {
+	if c == nil {
+		return nil
+	}
+	return c.FixType
+}
+
+func (c *CompanyQuote) GetVehicleEstimatedValue() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.VehicleEstimatedValue
+}
+
+func (c *CompanyQuote) GetQuoteExpiryDate() *time.Time {
+	if c == nil {
+		return nil
+	}
+	return c.QuoteExpiryDate
+}
+
+func (c *CompanyQuote) GetPrices() []*QuotePrice {
+	if c == nil {
+		return nil
+	}
+	return c.Prices
+}
+
+func (c *CompanyQuote) GetBenefits() []*Benefit {
+	if c == nil {
+		return nil
+	}
+	return c.Benefits
+}
+
+func (c *CompanyQuote) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CompanyQuote) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetQuoteReferenceID sets the QuoteReferenceID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyQuote) SetQuoteReferenceID(quoteReferenceID *string) {
+	c.QuoteReferenceID = quoteReferenceID
+	c.require(companyQuoteFieldQuoteReferenceID)
+}
+
+// SetCompanyName sets the CompanyName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyQuote) SetCompanyName(companyName *string) {
+	c.CompanyName = companyName
+	c.require(companyQuoteFieldCompanyName)
+}
+
+// SetCompanyNameAr sets the CompanyNameAr field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyQuote) SetCompanyNameAr(companyNameAr *string) {
+	c.CompanyNameAr = companyNameAr
+	c.require(companyQuoteFieldCompanyNameAr)
+}
+
+// SetCompanyLogoURL sets the CompanyLogoURL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyQuote) SetCompanyLogoURL(companyLogoURL *string) {
+	c.CompanyLogoURL = companyLogoURL
+	c.require(companyQuoteFieldCompanyLogoURL)
+}
+
+// SetSquareCompanyLogoURL sets the SquareCompanyLogoURL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyQuote) SetSquareCompanyLogoURL(squareCompanyLogoURL *string) {
+	c.SquareCompanyLogoURL = squareCompanyLogoURL
+	c.require(companyQuoteFieldSquareCompanyLogoURL)
+}
+
+// SetCompanyLogo sets the CompanyLogo field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyQuote) SetCompanyLogo(companyLogo *string) {
+	c.CompanyLogo = companyLogo
+	c.require(companyQuoteFieldCompanyLogo)
+}
+
+// SetType sets the Type field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyQuote) SetType(type_ *CompanyQuoteType) {
+	c.Type = type_
+	c.require(companyQuoteFieldType)
+}
+
+// SetInsuranceTypeDisplay sets the InsuranceTypeDisplay field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyQuote) SetInsuranceTypeDisplay(insuranceTypeDisplay *string) {
+	c.InsuranceTypeDisplay = insuranceTypeDisplay
+	c.require(companyQuoteFieldInsuranceTypeDisplay)
+}
+
+// SetInsuranceTypeDisplayAr sets the InsuranceTypeDisplayAr field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyQuote) SetInsuranceTypeDisplayAr(insuranceTypeDisplayAr *string) {
+	c.InsuranceTypeDisplayAr = insuranceTypeDisplayAr
+	c.require(companyQuoteFieldInsuranceTypeDisplayAr)
+}
+
+// SetFixType sets the FixType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyQuote) SetFixType(fixType *string) {
+	c.FixType = fixType
+	c.require(companyQuoteFieldFixType)
+}
+
+// SetVehicleEstimatedValue sets the VehicleEstimatedValue field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyQuote) SetVehicleEstimatedValue(vehicleEstimatedValue *float64) {
+	c.VehicleEstimatedValue = vehicleEstimatedValue
+	c.require(companyQuoteFieldVehicleEstimatedValue)
+}
+
+// SetQuoteExpiryDate sets the QuoteExpiryDate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyQuote) SetQuoteExpiryDate(quoteExpiryDate *time.Time) {
+	c.QuoteExpiryDate = quoteExpiryDate
+	c.require(companyQuoteFieldQuoteExpiryDate)
+}
+
+// SetPrices sets the Prices field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyQuote) SetPrices(prices []*QuotePrice) {
+	c.Prices = prices
+	c.require(companyQuoteFieldPrices)
+}
+
+// SetBenefits sets the Benefits field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CompanyQuote) SetBenefits(benefits []*Benefit) {
+	c.Benefits = benefits
+	c.require(companyQuoteFieldBenefits)
+}
+
+func (c *CompanyQuote) UnmarshalJSON(data []byte) error {
+	type embed CompanyQuote
+	var unmarshaler = struct {
+		embed
+		QuoteExpiryDate *internal.DateTime `json:"quote_expiry_date,omitempty"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = CompanyQuote(unmarshaler.embed)
+	c.QuoteExpiryDate = unmarshaler.QuoteExpiryDate.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CompanyQuote) MarshalJSON() ([]byte, error) {
+	type embed CompanyQuote
+	var marshaler = struct {
+		embed
+		QuoteExpiryDate *internal.DateTime `json:"quote_expiry_date,omitempty"`
+	}{
+		embed:           embed(*c),
+		QuoteExpiryDate: internal.NewOptionalDateTime(c.QuoteExpiryDate),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CompanyQuote) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+// Normalised cover category, and the field to filter and group on. `Comprehensive` covers the customer's own vehicle as well as third parties, `TPL` is third-party liability only, and `TPL +` covers every enhanced third-party product regardless of what the provider calls it.
+type CompanyQuoteType string
+
+const (
+	CompanyQuoteTypeTpl           CompanyQuoteType = "TPL"
+	CompanyQuoteTypeComprehensive CompanyQuoteType = "Comprehensive"
+)
+
+func NewCompanyQuoteTypeFromString(s string) (CompanyQuoteType, error) {
+	switch s {
+	case "TPL":
+		return CompanyQuoteTypeTpl, nil
+	case "Comprehensive":
+		return CompanyQuoteTypeComprehensive, nil
+	}
+	var t CompanyQuoteType
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CompanyQuoteType) Ptr() *CompanyQuoteType {
+	return &c
+}
+
+var (
 	paginatedQuoteResponseFieldCurrentPage  = big.NewInt(1 << 0)
 	paginatedQuoteResponseFieldData         = big.NewInt(1 << 1)
 	paginatedQuoteResponseFieldFirstPageURL = big.NewInt(1 << 2)
@@ -494,6 +922,14 @@ var (
 	paginatedQuoteResponseFieldTotal        = big.NewInt(1 << 12)
 	paginatedQuoteResponseFieldAggregates   = big.NewInt(1 << 13)
 )
+
+// paginatedQuoteResponseNullableFields maps the wire names of PaginatedQuoteResponse's nullable fields (required or optional) to their field bits.
+var paginatedQuoteResponseNullableFields = map[string]*big.Int{
+	"from":          paginatedQuoteResponseFieldFrom,
+	"next_page_url": paginatedQuoteResponseFieldNextPageURL,
+	"prev_page_url": paginatedQuoteResponseFieldPrevPageURL,
+	"to":            paginatedQuoteResponseFieldTo,
+}
 
 type PaginatedQuoteResponse struct {
 	CurrentPage  *int                    `json:"current_page,omitempty" url:"current_page,omitempty"`
@@ -624,10 +1060,12 @@ func (p *PaginatedQuoteResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (p *PaginatedQuoteResponse) require(field *big.Int) {
-	if p.explicitFields == nil {
-		p.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if p.explicitFields != nil {
+		next.Set(p.explicitFields)
 	}
-	p.explicitFields.Or(p.explicitFields, field)
+	next.Or(next, field)
+	p.explicitFields = next
 }
 
 // SetCurrentPage sets the CurrentPage field and marks it as non-optional;
@@ -740,6 +1178,13 @@ func (p *PaginatedQuoteResponse) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	p.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, paginatedQuoteResponseNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		p.require(presentFields)
+	}
 	p.rawJSON = json.RawMessage(data)
 	return nil
 }
@@ -779,13 +1224,25 @@ var (
 	quotePriceFieldTotal         = big.NewInt(1 << 5)
 )
 
+// quotePriceNullableFields maps the wire names of QuotePrice's nullable fields (required or optional) to their field bits.
+var quotePriceNullableFields = map[string]*big.Int{
+	"deductible": quotePriceFieldDeductible,
+}
+
+// One price option inside a provider quote. A quote carries several of these — the same cover at different deductibles — so a higher deductible buys a lower premium. Comprehensive quotes commonly return ten or more options; TPL quotes usually return one.
 type QuotePrice struct {
-	QuotePriceID  *string  `json:"quote_price_id,omitempty" url:"quote_price_id,omitempty"`
-	Deductible    *float64 `json:"deductible,omitempty" url:"deductible,omitempty"`
-	Subtotal      *float64 `json:"subtotal,omitempty" url:"subtotal,omitempty"`
+	// Identifies the price the customer selected. Send it as `quote_price_id` to the Issue Policy OTP API, the Issue Policy API and the Upload Vehicle Photos API. It belongs to one quote only — it must be sent with the `quote_reference_id` of the quote it came from.
+	QuotePriceID *string `json:"quote_price_id,omitempty" url:"quote_price_id,omitempty"`
+	// The excess in SAR that the customer pays out of pocket on each claim. `null` on TPL quotes, which have no deductible.
+	Deductible *float64 `json:"deductible,omitempty" url:"deductible,omitempty"`
+	// Premium for this option in SAR, before VAT.
+	Subtotal *float64 `json:"subtotal,omitempty" url:"subtotal,omitempty"`
+	// VAT rate applied to the premium, as a percentage.
 	VatPercentage *float64 `json:"vat_percentage,omitempty" url:"vat_percentage,omitempty"`
-	Vat           *float64 `json:"vat,omitempty" url:"vat,omitempty"`
-	Total         *float64 `json:"total,omitempty" url:"total,omitempty"`
+	// VAT amount in SAR for this option.
+	Vat *float64 `json:"vat,omitempty" url:"vat,omitempty"`
+	// `subtotal` + `vat`: what the customer pays for the cover itself. It does not include optional benefits — each paid benefit adds its own `amount` and `vat` on top.
+	Total *float64 `json:"total,omitempty" url:"total,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -844,10 +1301,12 @@ func (q *QuotePrice) GetExtraProperties() map[string]interface{} {
 }
 
 func (q *QuotePrice) require(field *big.Int) {
-	if q.explicitFields == nil {
-		q.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if q.explicitFields != nil {
+		next.Set(q.explicitFields)
 	}
-	q.explicitFields.Or(q.explicitFields, field)
+	next.Or(next, field)
+	q.explicitFields = next
 }
 
 // SetQuotePriceID sets the QuotePriceID field and marks it as non-optional;
@@ -904,6 +1363,13 @@ func (q *QuotePrice) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	q.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, quotePriceNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		q.require(presentFields)
+	}
 	q.rawJSON = json.RawMessage(data)
 	return nil
 }
@@ -934,12 +1400,12 @@ func (q *QuotePrice) String() string {
 	return fmt.Sprintf("%#v", q)
 }
 
-// Returned only when include_aggregates is true.
 var (
 	quoteRequestAggregatesFieldTotalCount = big.NewInt(1 << 0)
 	quoteRequestAggregatesFieldByMonth    = big.NewInt(1 << 1)
 )
 
+// Returned only when include_aggregates is true.
 type QuoteRequestAggregates struct {
 	TotalCount *int `json:"total_count,omitempty" url:"total_count,omitempty"`
 	// Monthly quote request counts keyed by YYYY-MM.
@@ -974,10 +1440,12 @@ func (q *QuoteRequestAggregates) GetExtraProperties() map[string]interface{} {
 }
 
 func (q *QuoteRequestAggregates) require(field *big.Int) {
-	if q.explicitFields == nil {
-		q.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if q.explicitFields != nil {
+		next.Set(q.explicitFields)
 	}
-	q.explicitFields.Or(q.explicitFields, field)
+	next.Or(next, field)
+	q.explicitFields = next
 }
 
 // SetTotalCount sets the TotalCount field and marks it as non-optional;
@@ -1037,34 +1505,64 @@ func (q *QuoteRequestAggregates) String() string {
 }
 
 var (
-	quoteResponseFieldOwnerID             = big.NewInt(1 << 0)
-	quoteResponseFieldPhone               = big.NewInt(1 << 1)
-	quoteResponseFieldBirthdate           = big.NewInt(1 << 2)
-	quoteResponseFieldCarSequenceNumber   = big.NewInt(1 << 3)
-	quoteResponseFieldCustomNumber        = big.NewInt(1 << 4)
-	quoteResponseFieldIsOwnershipTransfer = big.NewInt(1 << 5)
-	quoteResponseFieldCarEstimatedCost    = big.NewInt(1 << 6)
-	quoteResponseFieldCarModelYear        = big.NewInt(1 << 7)
-	quoteResponseFieldStartDate           = big.NewInt(1 << 8)
-	quoteResponseFieldDrivers             = big.NewInt(1 << 9)
-	quoteResponseFieldQuotes              = big.NewInt(1 << 10)
-	quoteResponseFieldClientID            = big.NewInt(1 << 11)
-	quoteResponseFieldUpdatedAt           = big.NewInt(1 << 12)
-	quoteResponseFieldCreatedAt           = big.NewInt(1 << 13)
-	quoteResponseFieldID                  = big.NewInt(1 << 14)
+	quoteResponseFieldID                  = big.NewInt(1 << 0)
+	quoteResponseFieldQuotes              = big.NewInt(1 << 1)
+	quoteResponseFieldClientID            = big.NewInt(1 << 2)
+	quoteResponseFieldAttachments         = big.NewInt(1 << 3)
+	quoteResponseFieldCreatedAt           = big.NewInt(1 << 4)
+	quoteResponseFieldUpdatedAt           = big.NewInt(1 << 5)
+	quoteResponseFieldOwnerID             = big.NewInt(1 << 6)
+	quoteResponseFieldPhone               = big.NewInt(1 << 7)
+	quoteResponseFieldBirthdate           = big.NewInt(1 << 8)
+	quoteResponseFieldCarSequenceNumber   = big.NewInt(1 << 9)
+	quoteResponseFieldCustomNumber        = big.NewInt(1 << 10)
+	quoteResponseFieldMakerCode           = big.NewInt(1 << 11)
+	quoteResponseFieldModelCode           = big.NewInt(1 << 12)
+	quoteResponseFieldBodyTypeCode        = big.NewInt(1 << 13)
+	quoteResponseFieldIsOwnershipTransfer = big.NewInt(1 << 14)
+	quoteResponseFieldCarEstimatedCost    = big.NewInt(1 << 15)
+	quoteResponseFieldCarModelYear        = big.NewInt(1 << 16)
+	quoteResponseFieldStartDate           = big.NewInt(1 << 17)
+	quoteResponseFieldDrivers             = big.NewInt(1 << 18)
+	quoteResponseFieldEmail               = big.NewInt(1 << 19)
+	quoteResponseFieldCurrentCarOwnerID   = big.NewInt(1 << 20)
 )
 
+// quoteResponseNullableFields maps the wire names of QuoteResponse's nullable fields (required or optional) to their field bits.
+var quoteResponseNullableFields = map[string]*big.Int{
+	"attachments": quoteResponseFieldAttachments,
+}
+
+// The quote request as stored by Yasmina. It echoes the values you sent — so a stored response is enough to re-render the customer's page later — and adds the top-level `id` and the `quotes` array of provider offers. Policy issuance points back at one exact selection inside this response: the top-level `id`, one `quotes[].quote_reference_id`, one `quotes[].prices[].quote_price_id` from that same quote, and the `quote_benefit_id` of each paid benefit the customer chose.
 type QuoteResponse struct {
-	// The owner’s national ID or Iqama ID
-	OwnerID *int `json:"owner_id,omitempty" url:"owner_id,omitempty"`
+	// Yasmina's identifier for this quote request. Send it as `quote_request_id` when issuing a policy, and use it with the Show Quote and Delete Quote APIs.
+	ID *int `json:"id,omitempty" url:"id,omitempty"`
+	// One entry per offer returned by the insurance providers. Empty when no provider priced this vehicle and driver combination.
+	Quotes []*CompanyQuote `json:"quotes,omitempty" url:"quotes,omitempty"`
+	// Your client identifier. The same value on every quote request you create.
+	ClientID *string `json:"client_id,omitempty" url:"client_id,omitempty"`
+	// The five vehicle photos once uploaded, keyed by position. `null` until the Upload Vehicle Photos API is called.
+	Attachments *QuoteResponseAttachments `json:"attachments,omitempty" url:"attachments,omitempty"`
+	// When the quote request was made. Read it together with `quotes[].quote_expiry_date` when deciding whether to re-quote.
+	CreatedAt *time.Time `json:"created_at,omitempty" url:"created_at,omitempty"`
+	// When the record last changed, for example after vehicle photos were uploaded.
+	UpdatedAt *time.Time `json:"updated_at,omitempty" url:"updated_at,omitempty"`
+	// The owner's national ID (starts with 1) or Iqama ID (starts with 2), echoed from the request.
+	OwnerID *string `json:"owner_id,omitempty" url:"owner_id,omitempty"`
 	// The owner's phone number
 	Phone *string `json:"phone,omitempty" url:"phone,omitempty"`
-	// The owner's birthdate. Hijri for Saudi nationals, Gregorian for others
+	// The owner's birthdate. Hijri for Saudi nationals, Gregorian for others. Null for a company buyer, whose drivers carry their own
 	Birthdate *time.Time `json:"birthdate,omitempty" url:"birthdate,omitempty" format:"date"`
-	// The car sequence number from 9 digits
+	// The car sequence number, 5 to 10 digits
 	CarSequenceNumber *int `json:"car_sequence_number,omitempty" url:"car_sequence_number,omitempty"`
-	// Custom car number for newly imported cars (present when `custom_number` was used in the request)
+	// Customs card number for an imported vehicle. Present when custom_number was used in the request.
 	CustomNumber *string `json:"custom_number,omitempty" url:"custom_number,omitempty"`
+	// Vehicle maker code used to register a customs-card vehicle.
+	MakerCode *int `json:"maker_code,omitempty" url:"maker_code,omitempty"`
+	// Vehicle model code used to register a customs-card vehicle.
+	ModelCode *int `json:"model_code,omitempty" url:"model_code,omitempty"`
+	// Vehicle body-type code used to register a customs-card vehicle.
+	BodyTypeCode *int `json:"body_type_code,omitempty" url:"body_type_code,omitempty"`
 	// Whether it was a car transfer or not
 	IsOwnershipTransfer *bool `json:"is_ownership_transfer,omitempty" url:"is_ownership_transfer,omitempty"`
 	// The estimated cost of the car
@@ -1075,16 +1573,10 @@ type QuoteResponse struct {
 	StartDate *time.Time `json:"start_date,omitempty" url:"start_date,omitempty" format:"date"`
 	// List of drivers associated with this quote request. Returned if drivers were provided in the request.
 	Drivers []*QuoteResponseDriversItem `json:"drivers,omitempty" url:"drivers,omitempty"`
-	// An array representing each insurance company quote. Each item has the company name, the prices, and the benefits.
-	Quotes []*QuoteResponseQuotesItem `json:"quotes,omitempty" url:"quotes,omitempty"`
-	// Your own client ID
-	ClientID *string `json:"client_id,omitempty" url:"client_id,omitempty"`
-	// In case of an update on this quote, this date will change
-	UpdatedAt *time.Time `json:"updated_at,omitempty" url:"updated_at,omitempty"`
-	// When was the quote requested
-	CreatedAt *time.Time `json:"created_at,omitempty" url:"created_at,omitempty"`
-	// Yasmina ID for the quote. You can use it to delete items or showing it again to the customer
-	ID *int `json:"id,omitempty" url:"id,omitempty"`
+	// The owner's email, echoed from the request.
+	Email *string `json:"email,omitempty" url:"email,omitempty"`
+	// The current owner's ID on an ownership transfer. Filled with `owner_id` when `is_ownership_transfer` is false.
+	CurrentCarOwnerID *string `json:"current_car_owner_id,omitempty" url:"current_car_owner_id,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1093,7 +1585,49 @@ type QuoteResponse struct {
 	rawJSON         json.RawMessage
 }
 
-func (q *QuoteResponse) GetOwnerID() *int {
+func (q *QuoteResponse) GetID() *int {
+	if q == nil {
+		return nil
+	}
+	return q.ID
+}
+
+func (q *QuoteResponse) GetQuotes() []*CompanyQuote {
+	if q == nil {
+		return nil
+	}
+	return q.Quotes
+}
+
+func (q *QuoteResponse) GetClientID() *string {
+	if q == nil {
+		return nil
+	}
+	return q.ClientID
+}
+
+func (q *QuoteResponse) GetAttachments() *QuoteResponseAttachments {
+	if q == nil {
+		return nil
+	}
+	return q.Attachments
+}
+
+func (q *QuoteResponse) GetCreatedAt() *time.Time {
+	if q == nil {
+		return nil
+	}
+	return q.CreatedAt
+}
+
+func (q *QuoteResponse) GetUpdatedAt() *time.Time {
+	if q == nil {
+		return nil
+	}
+	return q.UpdatedAt
+}
+
+func (q *QuoteResponse) GetOwnerID() *string {
 	if q == nil {
 		return nil
 	}
@@ -1126,6 +1660,27 @@ func (q *QuoteResponse) GetCustomNumber() *string {
 		return nil
 	}
 	return q.CustomNumber
+}
+
+func (q *QuoteResponse) GetMakerCode() *int {
+	if q == nil {
+		return nil
+	}
+	return q.MakerCode
+}
+
+func (q *QuoteResponse) GetModelCode() *int {
+	if q == nil {
+		return nil
+	}
+	return q.ModelCode
+}
+
+func (q *QuoteResponse) GetBodyTypeCode() *int {
+	if q == nil {
+		return nil
+	}
+	return q.BodyTypeCode
 }
 
 func (q *QuoteResponse) GetIsOwnershipTransfer() *bool {
@@ -1163,39 +1718,18 @@ func (q *QuoteResponse) GetDrivers() []*QuoteResponseDriversItem {
 	return q.Drivers
 }
 
-func (q *QuoteResponse) GetQuotes() []*QuoteResponseQuotesItem {
+func (q *QuoteResponse) GetEmail() *string {
 	if q == nil {
 		return nil
 	}
-	return q.Quotes
+	return q.Email
 }
 
-func (q *QuoteResponse) GetClientID() *string {
+func (q *QuoteResponse) GetCurrentCarOwnerID() *string {
 	if q == nil {
 		return nil
 	}
-	return q.ClientID
-}
-
-func (q *QuoteResponse) GetUpdatedAt() *time.Time {
-	if q == nil {
-		return nil
-	}
-	return q.UpdatedAt
-}
-
-func (q *QuoteResponse) GetCreatedAt() *time.Time {
-	if q == nil {
-		return nil
-	}
-	return q.CreatedAt
-}
-
-func (q *QuoteResponse) GetID() *int {
-	if q == nil {
-		return nil
-	}
-	return q.ID
+	return q.CurrentCarOwnerID
 }
 
 func (q *QuoteResponse) GetExtraProperties() map[string]interface{} {
@@ -1206,15 +1740,59 @@ func (q *QuoteResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (q *QuoteResponse) require(field *big.Int) {
-	if q.explicitFields == nil {
-		q.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if q.explicitFields != nil {
+		next.Set(q.explicitFields)
 	}
-	q.explicitFields.Or(q.explicitFields, field)
+	next.Or(next, field)
+	q.explicitFields = next
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QuoteResponse) SetID(id *int) {
+	q.ID = id
+	q.require(quoteResponseFieldID)
+}
+
+// SetQuotes sets the Quotes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QuoteResponse) SetQuotes(quotes []*CompanyQuote) {
+	q.Quotes = quotes
+	q.require(quoteResponseFieldQuotes)
+}
+
+// SetClientID sets the ClientID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QuoteResponse) SetClientID(clientID *string) {
+	q.ClientID = clientID
+	q.require(quoteResponseFieldClientID)
+}
+
+// SetAttachments sets the Attachments field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QuoteResponse) SetAttachments(attachments *QuoteResponseAttachments) {
+	q.Attachments = attachments
+	q.require(quoteResponseFieldAttachments)
+}
+
+// SetCreatedAt sets the CreatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QuoteResponse) SetCreatedAt(createdAt *time.Time) {
+	q.CreatedAt = createdAt
+	q.require(quoteResponseFieldCreatedAt)
+}
+
+// SetUpdatedAt sets the UpdatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QuoteResponse) SetUpdatedAt(updatedAt *time.Time) {
+	q.UpdatedAt = updatedAt
+	q.require(quoteResponseFieldUpdatedAt)
 }
 
 // SetOwnerID sets the OwnerID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (q *QuoteResponse) SetOwnerID(ownerID *int) {
+func (q *QuoteResponse) SetOwnerID(ownerID *string) {
 	q.OwnerID = ownerID
 	q.require(quoteResponseFieldOwnerID)
 }
@@ -1245,6 +1823,27 @@ func (q *QuoteResponse) SetCarSequenceNumber(carSequenceNumber *int) {
 func (q *QuoteResponse) SetCustomNumber(customNumber *string) {
 	q.CustomNumber = customNumber
 	q.require(quoteResponseFieldCustomNumber)
+}
+
+// SetMakerCode sets the MakerCode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QuoteResponse) SetMakerCode(makerCode *int) {
+	q.MakerCode = makerCode
+	q.require(quoteResponseFieldMakerCode)
+}
+
+// SetModelCode sets the ModelCode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QuoteResponse) SetModelCode(modelCode *int) {
+	q.ModelCode = modelCode
+	q.require(quoteResponseFieldModelCode)
+}
+
+// SetBodyTypeCode sets the BodyTypeCode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QuoteResponse) SetBodyTypeCode(bodyTypeCode *int) {
+	q.BodyTypeCode = bodyTypeCode
+	q.require(quoteResponseFieldBodyTypeCode)
 }
 
 // SetIsOwnershipTransfer sets the IsOwnershipTransfer field and marks it as non-optional;
@@ -1282,49 +1881,28 @@ func (q *QuoteResponse) SetDrivers(drivers []*QuoteResponseDriversItem) {
 	q.require(quoteResponseFieldDrivers)
 }
 
-// SetQuotes sets the Quotes field and marks it as non-optional;
+// SetEmail sets the Email field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (q *QuoteResponse) SetQuotes(quotes []*QuoteResponseQuotesItem) {
-	q.Quotes = quotes
-	q.require(quoteResponseFieldQuotes)
+func (q *QuoteResponse) SetEmail(email *string) {
+	q.Email = email
+	q.require(quoteResponseFieldEmail)
 }
 
-// SetClientID sets the ClientID field and marks it as non-optional;
+// SetCurrentCarOwnerID sets the CurrentCarOwnerID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (q *QuoteResponse) SetClientID(clientID *string) {
-	q.ClientID = clientID
-	q.require(quoteResponseFieldClientID)
-}
-
-// SetUpdatedAt sets the UpdatedAt field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (q *QuoteResponse) SetUpdatedAt(updatedAt *time.Time) {
-	q.UpdatedAt = updatedAt
-	q.require(quoteResponseFieldUpdatedAt)
-}
-
-// SetCreatedAt sets the CreatedAt field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (q *QuoteResponse) SetCreatedAt(createdAt *time.Time) {
-	q.CreatedAt = createdAt
-	q.require(quoteResponseFieldCreatedAt)
-}
-
-// SetID sets the ID field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (q *QuoteResponse) SetID(id *int) {
-	q.ID = id
-	q.require(quoteResponseFieldID)
+func (q *QuoteResponse) SetCurrentCarOwnerID(currentCarOwnerID *string) {
+	q.CurrentCarOwnerID = currentCarOwnerID
+	q.require(quoteResponseFieldCurrentCarOwnerID)
 }
 
 func (q *QuoteResponse) UnmarshalJSON(data []byte) error {
 	type embed QuoteResponse
 	var unmarshaler = struct {
 		embed
+		CreatedAt *internal.DateTime `json:"created_at,omitempty"`
+		UpdatedAt *internal.DateTime `json:"updated_at,omitempty"`
 		Birthdate *internal.Date     `json:"birthdate,omitempty"`
 		StartDate *internal.Date     `json:"start_date,omitempty"`
-		UpdatedAt *internal.DateTime `json:"updated_at,omitempty"`
-		CreatedAt *internal.DateTime `json:"created_at,omitempty"`
 	}{
 		embed: embed(*q),
 	}
@@ -1332,15 +1910,22 @@ func (q *QuoteResponse) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	*q = QuoteResponse(unmarshaler.embed)
+	q.CreatedAt = unmarshaler.CreatedAt.TimePtr()
+	q.UpdatedAt = unmarshaler.UpdatedAt.TimePtr()
 	q.Birthdate = unmarshaler.Birthdate.TimePtr()
 	q.StartDate = unmarshaler.StartDate.TimePtr()
-	q.UpdatedAt = unmarshaler.UpdatedAt.TimePtr()
-	q.CreatedAt = unmarshaler.CreatedAt.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *q)
 	if err != nil {
 		return err
 	}
 	q.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, quoteResponseNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		q.require(presentFields)
+	}
 	q.rawJSON = json.RawMessage(data)
 	return nil
 }
@@ -1349,16 +1934,16 @@ func (q *QuoteResponse) MarshalJSON() ([]byte, error) {
 	type embed QuoteResponse
 	var marshaler = struct {
 		embed
+		CreatedAt *internal.DateTime `json:"created_at,omitempty"`
+		UpdatedAt *internal.DateTime `json:"updated_at,omitempty"`
 		Birthdate *internal.Date     `json:"birthdate,omitempty"`
 		StartDate *internal.Date     `json:"start_date,omitempty"`
-		UpdatedAt *internal.DateTime `json:"updated_at,omitempty"`
-		CreatedAt *internal.DateTime `json:"created_at,omitempty"`
 	}{
 		embed:     embed(*q),
+		CreatedAt: internal.NewOptionalDateTime(q.CreatedAt),
+		UpdatedAt: internal.NewOptionalDateTime(q.UpdatedAt),
 		Birthdate: internal.NewOptionalDate(q.Birthdate),
 		StartDate: internal.NewOptionalDate(q.StartDate),
-		UpdatedAt: internal.NewOptionalDateTime(q.UpdatedAt),
-		CreatedAt: internal.NewOptionalDateTime(q.CreatedAt),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, q.explicitFields)
 	return json.Marshal(explicitMarshaler)
@@ -1380,15 +1965,166 @@ func (q *QuoteResponse) String() string {
 }
 
 var (
+	quoteResponseAttachmentsFieldFront   = big.NewInt(1 << 0)
+	quoteResponseAttachmentsFieldBack    = big.NewInt(1 << 1)
+	quoteResponseAttachmentsFieldRight   = big.NewInt(1 << 2)
+	quoteResponseAttachmentsFieldLeft    = big.NewInt(1 << 3)
+	quoteResponseAttachmentsFieldChassis = big.NewInt(1 << 4)
+)
+
+// The five vehicle photos once uploaded, keyed by position. `null` until the Upload Vehicle Photos API is called.
+type QuoteResponseAttachments struct {
+	Front   *string `json:"front,omitempty" url:"front,omitempty"`
+	Back    *string `json:"back,omitempty" url:"back,omitempty"`
+	Right   *string `json:"right,omitempty" url:"right,omitempty"`
+	Left    *string `json:"left,omitempty" url:"left,omitempty"`
+	Chassis *string `json:"chassis,omitempty" url:"chassis,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (q *QuoteResponseAttachments) GetFront() *string {
+	if q == nil {
+		return nil
+	}
+	return q.Front
+}
+
+func (q *QuoteResponseAttachments) GetBack() *string {
+	if q == nil {
+		return nil
+	}
+	return q.Back
+}
+
+func (q *QuoteResponseAttachments) GetRight() *string {
+	if q == nil {
+		return nil
+	}
+	return q.Right
+}
+
+func (q *QuoteResponseAttachments) GetLeft() *string {
+	if q == nil {
+		return nil
+	}
+	return q.Left
+}
+
+func (q *QuoteResponseAttachments) GetChassis() *string {
+	if q == nil {
+		return nil
+	}
+	return q.Chassis
+}
+
+func (q *QuoteResponseAttachments) GetExtraProperties() map[string]interface{} {
+	if q == nil {
+		return nil
+	}
+	return q.extraProperties
+}
+
+func (q *QuoteResponseAttachments) require(field *big.Int) {
+	next := new(big.Int)
+	if q.explicitFields != nil {
+		next.Set(q.explicitFields)
+	}
+	next.Or(next, field)
+	q.explicitFields = next
+}
+
+// SetFront sets the Front field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QuoteResponseAttachments) SetFront(front *string) {
+	q.Front = front
+	q.require(quoteResponseAttachmentsFieldFront)
+}
+
+// SetBack sets the Back field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QuoteResponseAttachments) SetBack(back *string) {
+	q.Back = back
+	q.require(quoteResponseAttachmentsFieldBack)
+}
+
+// SetRight sets the Right field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QuoteResponseAttachments) SetRight(right *string) {
+	q.Right = right
+	q.require(quoteResponseAttachmentsFieldRight)
+}
+
+// SetLeft sets the Left field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QuoteResponseAttachments) SetLeft(left *string) {
+	q.Left = left
+	q.require(quoteResponseAttachmentsFieldLeft)
+}
+
+// SetChassis sets the Chassis field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QuoteResponseAttachments) SetChassis(chassis *string) {
+	q.Chassis = chassis
+	q.require(quoteResponseAttachmentsFieldChassis)
+}
+
+func (q *QuoteResponseAttachments) UnmarshalJSON(data []byte) error {
+	type unmarshaler QuoteResponseAttachments
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*q = QuoteResponseAttachments(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *q)
+	if err != nil {
+		return err
+	}
+	q.extraProperties = extraProperties
+	q.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (q *QuoteResponseAttachments) MarshalJSON() ([]byte, error) {
+	type embed QuoteResponseAttachments
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*q),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, q.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (q *QuoteResponseAttachments) String() string {
+	if q == nil {
+		return "<nil>"
+	}
+	if len(q.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(q.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(q); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", q)
+}
+
+var (
 	quoteResponseDriversItemFieldOwnerID           = big.NewInt(1 << 0)
 	quoteResponseDriversItemFieldBirthdate         = big.NewInt(1 << 1)
 	quoteResponseDriversItemFieldDrivingPercentage = big.NewInt(1 << 2)
 )
 
 type QuoteResponseDriversItem struct {
-	// Driver's national ID (10 digits starting with 1, 2, or 7)
+	// Driver's national ID (starts with 1) or Iqama ID (starts with 2). Must be exactly 10 digits.
 	OwnerID *string `json:"owner_id,omitempty" url:"owner_id,omitempty"`
-	// Driver's birthdate in YYYY-MM-DD format
+	// Driver's birthdate in YYYY-MM-DD format, echoed from the request. Hijri for a national ID (starts with 1), Gregorian for an Iqama ID (starts with 2).
 	Birthdate *time.Time `json:"birthdate,omitempty" url:"birthdate,omitempty" format:"date"`
 	// Percentage of driving for this driver (25, 50, 75, or 100)
 	DrivingPercentage *int `json:"driving_percentage,omitempty" url:"driving_percentage,omitempty"`
@@ -1429,10 +2165,12 @@ func (q *QuoteResponseDriversItem) GetExtraProperties() map[string]interface{} {
 }
 
 func (q *QuoteResponseDriversItem) require(field *big.Int) {
-	if q.explicitFields == nil {
-		q.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if q.explicitFields != nil {
+		next.Set(q.explicitFields)
 	}
-	q.explicitFields.Or(q.explicitFields, field)
+	next.Or(next, field)
+	q.explicitFields = next
 }
 
 // SetOwnerID sets the OwnerID field and marks it as non-optional;
@@ -1507,249 +2245,6 @@ func (q *QuoteResponseDriversItem) String() string {
 }
 
 var (
-	quoteResponseQuotesItemFieldCompanyName            = big.NewInt(1 << 0)
-	quoteResponseQuotesItemFieldCompanyNameAr          = big.NewInt(1 << 1)
-	quoteResponseQuotesItemFieldType                   = big.NewInt(1 << 2)
-	quoteResponseQuotesItemFieldInsuranceTypeDisplay   = big.NewInt(1 << 3)
-	quoteResponseQuotesItemFieldInsuranceTypeDisplayAr = big.NewInt(1 << 4)
-	quoteResponseQuotesItemFieldCompanyLogoURL         = big.NewInt(1 << 5)
-	quoteResponseQuotesItemFieldSquareCompanyLogoURL   = big.NewInt(1 << 6)
-	quoteResponseQuotesItemFieldPrices                 = big.NewInt(1 << 7)
-	quoteResponseQuotesItemFieldBenefits               = big.NewInt(1 << 8)
-)
-
-type QuoteResponseQuotesItem struct {
-	CompanyName *string `json:"company_name,omitempty" url:"company_name,omitempty"`
-	// Arabic name of the insurance company. Use this field instead of `company_name` when rendering Arabic UIs.
-	CompanyNameAr *string `json:"company_name_ar,omitempty" url:"company_name_ar,omitempty"`
-	// Normalised insurance category used to group and filter quotes. Always one of `TPL`, `TPL +`, or `Comprehensive`.
-	Type *QuoteResponseQuotesItemType `json:"type,omitempty" url:"type,omitempty"`
-	// The insurance type label exactly as the insurance provider intends it to be displayed. While `type` normalises all non-TPL / non-Comprehensive values into `TPL +`, this field preserves the original provider string (e.g. "TPL Plus", "Third Party Plus") and should be shown in the UI wherever the provider's own wording is preferred.
-	InsuranceTypeDisplay *string `json:"insurance_type_display,omitempty" url:"insurance_type_display,omitempty"`
-	// Arabic translation of `insurance_type_display`. Use this field for Arabic UIs. Falls back to the English value for provider-specific types that do not have a translation.
-	InsuranceTypeDisplayAr *string `json:"insurance_type_display_ar,omitempty" url:"insurance_type_display_ar,omitempty"`
-	// CDN URL for the insurance company's logo.
-	CompanyLogoURL *string `json:"company_logo_url,omitempty" url:"company_logo_url,omitempty"`
-	// CDN URL for the insurance company's square logo.
-	SquareCompanyLogoURL *string `json:"square_company_logo_url,omitempty" url:"square_company_logo_url,omitempty"`
-	// An array representing each price. This will have the premium and the deductible
-	Prices []*QuotePrice `json:"prices,omitempty" url:"prices,omitempty"`
-	// An array representing the different benefits offered by the company. Some of them are free and comes with the insurance, some are paid and optional
-	Benefits []*Benefit `json:"benefits,omitempty" url:"benefits,omitempty"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (q *QuoteResponseQuotesItem) GetCompanyName() *string {
-	if q == nil {
-		return nil
-	}
-	return q.CompanyName
-}
-
-func (q *QuoteResponseQuotesItem) GetCompanyNameAr() *string {
-	if q == nil {
-		return nil
-	}
-	return q.CompanyNameAr
-}
-
-func (q *QuoteResponseQuotesItem) GetType() *QuoteResponseQuotesItemType {
-	if q == nil {
-		return nil
-	}
-	return q.Type
-}
-
-func (q *QuoteResponseQuotesItem) GetInsuranceTypeDisplay() *string {
-	if q == nil {
-		return nil
-	}
-	return q.InsuranceTypeDisplay
-}
-
-func (q *QuoteResponseQuotesItem) GetInsuranceTypeDisplayAr() *string {
-	if q == nil {
-		return nil
-	}
-	return q.InsuranceTypeDisplayAr
-}
-
-func (q *QuoteResponseQuotesItem) GetCompanyLogoURL() *string {
-	if q == nil {
-		return nil
-	}
-	return q.CompanyLogoURL
-}
-
-func (q *QuoteResponseQuotesItem) GetSquareCompanyLogoURL() *string {
-	if q == nil {
-		return nil
-	}
-	return q.SquareCompanyLogoURL
-}
-
-func (q *QuoteResponseQuotesItem) GetPrices() []*QuotePrice {
-	if q == nil {
-		return nil
-	}
-	return q.Prices
-}
-
-func (q *QuoteResponseQuotesItem) GetBenefits() []*Benefit {
-	if q == nil {
-		return nil
-	}
-	return q.Benefits
-}
-
-func (q *QuoteResponseQuotesItem) GetExtraProperties() map[string]interface{} {
-	if q == nil {
-		return nil
-	}
-	return q.extraProperties
-}
-
-func (q *QuoteResponseQuotesItem) require(field *big.Int) {
-	if q.explicitFields == nil {
-		q.explicitFields = big.NewInt(0)
-	}
-	q.explicitFields.Or(q.explicitFields, field)
-}
-
-// SetCompanyName sets the CompanyName field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (q *QuoteResponseQuotesItem) SetCompanyName(companyName *string) {
-	q.CompanyName = companyName
-	q.require(quoteResponseQuotesItemFieldCompanyName)
-}
-
-// SetCompanyNameAr sets the CompanyNameAr field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (q *QuoteResponseQuotesItem) SetCompanyNameAr(companyNameAr *string) {
-	q.CompanyNameAr = companyNameAr
-	q.require(quoteResponseQuotesItemFieldCompanyNameAr)
-}
-
-// SetType sets the Type field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (q *QuoteResponseQuotesItem) SetType(type_ *QuoteResponseQuotesItemType) {
-	q.Type = type_
-	q.require(quoteResponseQuotesItemFieldType)
-}
-
-// SetInsuranceTypeDisplay sets the InsuranceTypeDisplay field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (q *QuoteResponseQuotesItem) SetInsuranceTypeDisplay(insuranceTypeDisplay *string) {
-	q.InsuranceTypeDisplay = insuranceTypeDisplay
-	q.require(quoteResponseQuotesItemFieldInsuranceTypeDisplay)
-}
-
-// SetInsuranceTypeDisplayAr sets the InsuranceTypeDisplayAr field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (q *QuoteResponseQuotesItem) SetInsuranceTypeDisplayAr(insuranceTypeDisplayAr *string) {
-	q.InsuranceTypeDisplayAr = insuranceTypeDisplayAr
-	q.require(quoteResponseQuotesItemFieldInsuranceTypeDisplayAr)
-}
-
-// SetCompanyLogoURL sets the CompanyLogoURL field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (q *QuoteResponseQuotesItem) SetCompanyLogoURL(companyLogoURL *string) {
-	q.CompanyLogoURL = companyLogoURL
-	q.require(quoteResponseQuotesItemFieldCompanyLogoURL)
-}
-
-// SetSquareCompanyLogoURL sets the SquareCompanyLogoURL field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (q *QuoteResponseQuotesItem) SetSquareCompanyLogoURL(squareCompanyLogoURL *string) {
-	q.SquareCompanyLogoURL = squareCompanyLogoURL
-	q.require(quoteResponseQuotesItemFieldSquareCompanyLogoURL)
-}
-
-// SetPrices sets the Prices field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (q *QuoteResponseQuotesItem) SetPrices(prices []*QuotePrice) {
-	q.Prices = prices
-	q.require(quoteResponseQuotesItemFieldPrices)
-}
-
-// SetBenefits sets the Benefits field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (q *QuoteResponseQuotesItem) SetBenefits(benefits []*Benefit) {
-	q.Benefits = benefits
-	q.require(quoteResponseQuotesItemFieldBenefits)
-}
-
-func (q *QuoteResponseQuotesItem) UnmarshalJSON(data []byte) error {
-	type unmarshaler QuoteResponseQuotesItem
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*q = QuoteResponseQuotesItem(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *q)
-	if err != nil {
-		return err
-	}
-	q.extraProperties = extraProperties
-	q.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (q *QuoteResponseQuotesItem) MarshalJSON() ([]byte, error) {
-	type embed QuoteResponseQuotesItem
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*q),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, q.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (q *QuoteResponseQuotesItem) String() string {
-	if q == nil {
-		return "<nil>"
-	}
-	if len(q.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(q.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(q); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", q)
-}
-
-// Normalised insurance category used to group and filter quotes. Always one of `TPL`, `TPL +`, or `Comprehensive`.
-type QuoteResponseQuotesItemType string
-
-const (
-	QuoteResponseQuotesItemTypeTpl           QuoteResponseQuotesItemType = "TPL"
-	QuoteResponseQuotesItemTypeComprehensive QuoteResponseQuotesItemType = "Comprehensive"
-)
-
-func NewQuoteResponseQuotesItemTypeFromString(s string) (QuoteResponseQuotesItemType, error) {
-	switch s {
-	case "TPL":
-		return QuoteResponseQuotesItemTypeTpl, nil
-	case "Comprehensive":
-		return QuoteResponseQuotesItemTypeComprehensive, nil
-	}
-	var t QuoteResponseQuotesItemType
-	return "", fmt.Errorf("%s is not a valid %T", s, t)
-}
-
-func (q QuoteResponseQuotesItemType) Ptr() *QuoteResponseQuotesItemType {
-	return &q
-}
-
-var (
 	deleteQuoteRequestsIDResponseFieldMessage = big.NewInt(1 << 0)
 )
 
@@ -1778,10 +2273,12 @@ func (d *DeleteQuoteRequestsIDResponse) GetExtraProperties() map[string]interfac
 }
 
 func (d *DeleteQuoteRequestsIDResponse) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetMessage sets the Message field and marks it as non-optional;
@@ -1833,6 +2330,110 @@ func (d *DeleteQuoteRequestsIDResponse) String() string {
 	return fmt.Sprintf("%#v", d)
 }
 
+var (
+	postQuoteRequestsIDAttachmentsResponseFieldAttachments       = big.NewInt(1 << 0)
+	postQuoteRequestsIDAttachmentsResponseFieldAlreadyRegistered = big.NewInt(1 << 1)
+)
+
+type PostQuoteRequestsIDAttachmentsResponse struct {
+	// The stored photo URLs, keyed by position.
+	Attachments map[string]any `json:"attachments,omitempty" url:"attachments,omitempty"`
+	// True when the provider already held photos for this vehicle from an earlier upload and kept them. Nothing to act on — the quote is ready for the payment OTP either way.
+	AlreadyRegistered *bool `json:"already_registered,omitempty" url:"already_registered,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (p *PostQuoteRequestsIDAttachmentsResponse) GetAttachments() map[string]any {
+	if p == nil {
+		return nil
+	}
+	return p.Attachments
+}
+
+func (p *PostQuoteRequestsIDAttachmentsResponse) GetAlreadyRegistered() *bool {
+	if p == nil {
+		return nil
+	}
+	return p.AlreadyRegistered
+}
+
+func (p *PostQuoteRequestsIDAttachmentsResponse) GetExtraProperties() map[string]interface{} {
+	if p == nil {
+		return nil
+	}
+	return p.extraProperties
+}
+
+func (p *PostQuoteRequestsIDAttachmentsResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if p.explicitFields != nil {
+		next.Set(p.explicitFields)
+	}
+	next.Or(next, field)
+	p.explicitFields = next
+}
+
+// SetAttachments sets the Attachments field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PostQuoteRequestsIDAttachmentsResponse) SetAttachments(attachments map[string]any) {
+	p.Attachments = attachments
+	p.require(postQuoteRequestsIDAttachmentsResponseFieldAttachments)
+}
+
+// SetAlreadyRegistered sets the AlreadyRegistered field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PostQuoteRequestsIDAttachmentsResponse) SetAlreadyRegistered(alreadyRegistered *bool) {
+	p.AlreadyRegistered = alreadyRegistered
+	p.require(postQuoteRequestsIDAttachmentsResponseFieldAlreadyRegistered)
+}
+
+func (p *PostQuoteRequestsIDAttachmentsResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler PostQuoteRequestsIDAttachmentsResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*p = PostQuoteRequestsIDAttachmentsResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *p)
+	if err != nil {
+		return err
+	}
+	p.extraProperties = extraProperties
+	p.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (p *PostQuoteRequestsIDAttachmentsResponse) MarshalJSON() ([]byte, error) {
+	type embed PostQuoteRequestsIDAttachmentsResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*p),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (p *PostQuoteRequestsIDAttachmentsResponse) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	if len(p.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(p.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(p); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", p)
+}
+
 type PostQuoteRequestsRequestAcceptLanguage string
 
 const (
@@ -1859,9 +2460,9 @@ var (
 )
 
 type PostQuoteRequestsRequestDriversItem struct {
-	// Driver's national ID. Must be 10 digits starting with 1, 2, or 7.
+	// Driver's national ID (starts with 1 for Saudi nationals) or Iqama ID (starts with 2 for residents). Must be exactly 10 digits.
 	OwnerID string `json:"owner_id" url:"owner_id"`
-	// Driver's birthdate in YYYY-MM-DD format.
+	// Driver's birthdate in YYYY-MM-DD format. The calendar follows this driver's own ID, not the owner's: for a national ID (starts with 1) give the Hijri (Umm al-Qura) date printed on the ID, for example 1410-06-18; for an Iqama ID (starts with 2) give a Gregorian date. A Gregorian year sent for a Saudi ID is rejected as a date in the future.
 	Birthdate time.Time `json:"birthdate" url:"birthdate" format:"date"`
 	// Percentage of driving for this driver. Valid values are 25, 50, 75, or 100. The sum of all drivers' percentages must equal 100.
 	DrivingPercentage int `json:"driving_percentage" url:"driving_percentage"`
@@ -1902,10 +2503,12 @@ func (p *PostQuoteRequestsRequestDriversItem) GetExtraProperties() map[string]in
 }
 
 func (p *PostQuoteRequestsRequestDriversItem) require(field *big.Int) {
-	if p.explicitFields == nil {
-		p.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if p.explicitFields != nil {
+		next.Set(p.explicitFields)
 	}
-	p.explicitFields.Or(p.explicitFields, field)
+	next.Or(next, field)
+	p.explicitFields = next
 }
 
 // SetOwnerID sets the OwnerID field and marks it as non-optional;
@@ -1977,4 +2580,60 @@ func (p *PostQuoteRequestsRequestDriversItem) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", p)
+}
+
+var (
+	postQuoteRequestsIDAttachmentsRequestFieldID = big.NewInt(1 << 0)
+)
+
+type PostQuoteRequestsIDAttachmentsRequest struct {
+	// ID of the quote request the photos belong to
+	ID      int       `json:"-" url:"-"`
+	Front   io.Reader `json:"-" url:"-"`
+	Back    io.Reader `json:"-" url:"-"`
+	Right   io.Reader `json:"-" url:"-"`
+	Left    io.Reader `json:"-" url:"-"`
+	Chassis io.Reader `json:"-" url:"-"`
+	// The quote price the customer selected, from POST /quote-requests. Must belong to a comprehensive quote.
+	QuotePriceID string `json:"quote_price_id" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (p *PostQuoteRequestsIDAttachmentsRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if p.explicitFields != nil {
+		next.Set(p.explicitFields)
+	}
+	next.Or(next, field)
+	p.explicitFields = next
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PostQuoteRequestsIDAttachmentsRequest) SetID(id int) {
+	p.ID = id
+	p.require(postQuoteRequestsIDAttachmentsRequestFieldID)
+}
+
+func (p *PostQuoteRequestsIDAttachmentsRequest) UnmarshalJSON(data []byte) error {
+	type unmarshaler PostQuoteRequestsIDAttachmentsRequest
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*p = PostQuoteRequestsIDAttachmentsRequest(body)
+	return nil
+}
+
+func (p *PostQuoteRequestsIDAttachmentsRequest) MarshalJSON() ([]byte, error) {
+	type embed PostQuoteRequestsIDAttachmentsRequest
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*p),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
+	return json.Marshal(explicitMarshaler)
 }

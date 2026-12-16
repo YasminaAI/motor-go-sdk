@@ -10,11 +10,11 @@ import (
 // Invalid request or missing parameters
 type BadRequestError struct {
 	*core.APIError
-	Body any
+	Body *BadRequestErrorBody
 }
 
 func (b *BadRequestError) UnmarshalJSON(data []byte) error {
-	var body any
+	var body *BadRequestErrorBody
 	if err := json.Unmarshal(data, &body); err != nil {
 		return err
 	}
@@ -29,6 +29,13 @@ func (b *BadRequestError) MarshalJSON() ([]byte, error) {
 
 func (b *BadRequestError) Unwrap() error {
 	return b.APIError
+}
+
+func (b *BadRequestError) GetBody() *BadRequestErrorBody {
+	if b == nil {
+		return nil
+	}
+	return b.Body
 }
 
 // Quote not found
@@ -55,14 +62,21 @@ func (n *NotFoundError) Unwrap() error {
 	return n.APIError
 }
 
+func (n *NotFoundError) GetBody() any {
+	if n == nil {
+		return nil
+	}
+	return n.Body
+}
+
 // Unauthorized
 type UnauthorizedError struct {
 	*core.APIError
-	Body any
+	Body *UnauthorizedErrorBody
 }
 
 func (u *UnauthorizedError) UnmarshalJSON(data []byte) error {
-	var body any
+	var body *UnauthorizedErrorBody
 	if err := json.Unmarshal(data, &body); err != nil {
 		return err
 	}
@@ -79,14 +93,21 @@ func (u *UnauthorizedError) Unwrap() error {
 	return u.APIError
 }
 
-// Problem in the values that you submitted
+func (u *UnauthorizedError) GetBody() *UnauthorizedErrorBody {
+	if u == nil {
+		return nil
+	}
+	return u.Body
+}
+
+// Unprocessable Entity
 type UnprocessableEntityError struct {
 	*core.APIError
-	Body map[string]any
+	Body any
 }
 
 func (u *UnprocessableEntityError) UnmarshalJSON(data []byte) error {
-	var body map[string]any
+	var body any
 	if err := json.Unmarshal(data, &body); err != nil {
 		return err
 	}
@@ -101,4 +122,11 @@ func (u *UnprocessableEntityError) MarshalJSON() ([]byte, error) {
 
 func (u *UnprocessableEntityError) Unwrap() error {
 	return u.APIError
+}
+
+func (u *UnprocessableEntityError) GetBody() any {
+	if u == nil {
+		return nil
+	}
+	return u.Body
 }

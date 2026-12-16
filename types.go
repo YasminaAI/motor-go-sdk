@@ -47,10 +47,12 @@ func (b *BadRequestErrorBody) GetExtraProperties() map[string]interface{} {
 }
 
 func (b *BadRequestErrorBody) require(field *big.Int) {
-	if b.explicitFields == nil {
-		b.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
 	}
-	b.explicitFields.Or(b.explicitFields, field)
+	next.Or(next, field)
+	b.explicitFields = next
 }
 
 // SetCode sets the Code field and marks it as non-optional;
@@ -110,247 +112,6 @@ func (b *BadRequestErrorBody) String() string {
 }
 
 var (
-	companyQuoteFieldCompanyName            = big.NewInt(1 << 0)
-	companyQuoteFieldCompanyNameAr          = big.NewInt(1 << 1)
-	companyQuoteFieldType                   = big.NewInt(1 << 2)
-	companyQuoteFieldInsuranceTypeDisplay   = big.NewInt(1 << 3)
-	companyQuoteFieldInsuranceTypeDisplayAr = big.NewInt(1 << 4)
-	companyQuoteFieldCompanyLogoURL         = big.NewInt(1 << 5)
-	companyQuoteFieldSquareCompanyLogoURL   = big.NewInt(1 << 6)
-	companyQuoteFieldPrices                 = big.NewInt(1 << 7)
-	companyQuoteFieldBenefits               = big.NewInt(1 << 8)
-)
-
-type CompanyQuote struct {
-	CompanyName *string `json:"company_name,omitempty" url:"company_name,omitempty"`
-	// Arabic name of the insurance company. Use this field instead of `company_name` when rendering Arabic UIs.
-	CompanyNameAr *string `json:"company_name_ar,omitempty" url:"company_name_ar,omitempty"`
-	// Normalised insurance category used to group and filter quotes. Always one of `TPL`, `TPL +`, or `Comprehensive`.
-	Type *CompanyQuoteType `json:"type,omitempty" url:"type,omitempty"`
-	// The insurance type label exactly as the insurance provider intends it to be displayed. While `type` normalises all non-TPL / non-Comprehensive values into `TPL +`, this field preserves the original provider string (e.g. "TPL Plus", "Third Party Plus") and should be shown in the UI wherever the provider's own wording is preferred.
-	InsuranceTypeDisplay *string `json:"insurance_type_display,omitempty" url:"insurance_type_display,omitempty"`
-	// Arabic translation of `insurance_type_display`. Use this field for Arabic UIs. Falls back to the English value for provider-specific types that do not have a translation.
-	InsuranceTypeDisplayAr *string `json:"insurance_type_display_ar,omitempty" url:"insurance_type_display_ar,omitempty"`
-	// CDN URL for the insurance company's logo.
-	CompanyLogoURL *string `json:"company_logo_url,omitempty" url:"company_logo_url,omitempty"`
-	// CDN URL for the insurance company's square logo.
-	SquareCompanyLogoURL *string       `json:"square_company_logo_url,omitempty" url:"square_company_logo_url,omitempty"`
-	Prices               []*QuotePrice `json:"prices,omitempty" url:"prices,omitempty"`
-	Benefits             []*Benefit    `json:"benefits,omitempty" url:"benefits,omitempty"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (c *CompanyQuote) GetCompanyName() *string {
-	if c == nil {
-		return nil
-	}
-	return c.CompanyName
-}
-
-func (c *CompanyQuote) GetCompanyNameAr() *string {
-	if c == nil {
-		return nil
-	}
-	return c.CompanyNameAr
-}
-
-func (c *CompanyQuote) GetType() *CompanyQuoteType {
-	if c == nil {
-		return nil
-	}
-	return c.Type
-}
-
-func (c *CompanyQuote) GetInsuranceTypeDisplay() *string {
-	if c == nil {
-		return nil
-	}
-	return c.InsuranceTypeDisplay
-}
-
-func (c *CompanyQuote) GetInsuranceTypeDisplayAr() *string {
-	if c == nil {
-		return nil
-	}
-	return c.InsuranceTypeDisplayAr
-}
-
-func (c *CompanyQuote) GetCompanyLogoURL() *string {
-	if c == nil {
-		return nil
-	}
-	return c.CompanyLogoURL
-}
-
-func (c *CompanyQuote) GetSquareCompanyLogoURL() *string {
-	if c == nil {
-		return nil
-	}
-	return c.SquareCompanyLogoURL
-}
-
-func (c *CompanyQuote) GetPrices() []*QuotePrice {
-	if c == nil {
-		return nil
-	}
-	return c.Prices
-}
-
-func (c *CompanyQuote) GetBenefits() []*Benefit {
-	if c == nil {
-		return nil
-	}
-	return c.Benefits
-}
-
-func (c *CompanyQuote) GetExtraProperties() map[string]interface{} {
-	if c == nil {
-		return nil
-	}
-	return c.extraProperties
-}
-
-func (c *CompanyQuote) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
-	}
-	c.explicitFields.Or(c.explicitFields, field)
-}
-
-// SetCompanyName sets the CompanyName field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CompanyQuote) SetCompanyName(companyName *string) {
-	c.CompanyName = companyName
-	c.require(companyQuoteFieldCompanyName)
-}
-
-// SetCompanyNameAr sets the CompanyNameAr field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CompanyQuote) SetCompanyNameAr(companyNameAr *string) {
-	c.CompanyNameAr = companyNameAr
-	c.require(companyQuoteFieldCompanyNameAr)
-}
-
-// SetType sets the Type field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CompanyQuote) SetType(type_ *CompanyQuoteType) {
-	c.Type = type_
-	c.require(companyQuoteFieldType)
-}
-
-// SetInsuranceTypeDisplay sets the InsuranceTypeDisplay field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CompanyQuote) SetInsuranceTypeDisplay(insuranceTypeDisplay *string) {
-	c.InsuranceTypeDisplay = insuranceTypeDisplay
-	c.require(companyQuoteFieldInsuranceTypeDisplay)
-}
-
-// SetInsuranceTypeDisplayAr sets the InsuranceTypeDisplayAr field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CompanyQuote) SetInsuranceTypeDisplayAr(insuranceTypeDisplayAr *string) {
-	c.InsuranceTypeDisplayAr = insuranceTypeDisplayAr
-	c.require(companyQuoteFieldInsuranceTypeDisplayAr)
-}
-
-// SetCompanyLogoURL sets the CompanyLogoURL field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CompanyQuote) SetCompanyLogoURL(companyLogoURL *string) {
-	c.CompanyLogoURL = companyLogoURL
-	c.require(companyQuoteFieldCompanyLogoURL)
-}
-
-// SetSquareCompanyLogoURL sets the SquareCompanyLogoURL field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CompanyQuote) SetSquareCompanyLogoURL(squareCompanyLogoURL *string) {
-	c.SquareCompanyLogoURL = squareCompanyLogoURL
-	c.require(companyQuoteFieldSquareCompanyLogoURL)
-}
-
-// SetPrices sets the Prices field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CompanyQuote) SetPrices(prices []*QuotePrice) {
-	c.Prices = prices
-	c.require(companyQuoteFieldPrices)
-}
-
-// SetBenefits sets the Benefits field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CompanyQuote) SetBenefits(benefits []*Benefit) {
-	c.Benefits = benefits
-	c.require(companyQuoteFieldBenefits)
-}
-
-func (c *CompanyQuote) UnmarshalJSON(data []byte) error {
-	type unmarshaler CompanyQuote
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*c = CompanyQuote(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *c)
-	if err != nil {
-		return err
-	}
-	c.extraProperties = extraProperties
-	c.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (c *CompanyQuote) MarshalJSON() ([]byte, error) {
-	type embed CompanyQuote
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*c),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (c *CompanyQuote) String() string {
-	if c == nil {
-		return "<nil>"
-	}
-	if len(c.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(c); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", c)
-}
-
-// Normalised insurance category used to group and filter quotes. Always one of `TPL`, `TPL +`, or `Comprehensive`.
-type CompanyQuoteType string
-
-const (
-	CompanyQuoteTypeTpl           CompanyQuoteType = "TPL"
-	CompanyQuoteTypeComprehensive CompanyQuoteType = "Comprehensive"
-)
-
-func NewCompanyQuoteTypeFromString(s string) (CompanyQuoteType, error) {
-	switch s {
-	case "TPL":
-		return CompanyQuoteTypeTpl, nil
-	case "Comprehensive":
-		return CompanyQuoteTypeComprehensive, nil
-	}
-	var t CompanyQuoteType
-	return "", fmt.Errorf("%s is not a valid %T", s, t)
-}
-
-func (c CompanyQuoteType) Ptr() *CompanyQuoteType {
-	return &c
-}
-
-var (
 	errorFieldCode    = big.NewInt(1 << 0)
 	errorFieldMessage = big.NewInt(1 << 1)
 )
@@ -388,10 +149,12 @@ func (e *Error) GetExtraProperties() map[string]interface{} {
 }
 
 func (e *Error) require(field *big.Int) {
-	if e.explicitFields == nil {
-		e.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if e.explicitFields != nil {
+		next.Set(e.explicitFields)
 	}
-	e.explicitFields.Or(e.explicitFields, field)
+	next.Or(next, field)
+	e.explicitFields = next
 }
 
 // SetCode sets the Code field and marks it as non-optional;
@@ -451,10 +214,117 @@ func (e *Error) String() string {
 }
 
 var (
+	notFoundErrorBodyFieldCode    = big.NewInt(1 << 0)
+	notFoundErrorBodyFieldMessage = big.NewInt(1 << 1)
+)
+
+type NotFoundErrorBody struct {
+	Code    *string `json:"code,omitempty" url:"code,omitempty"`
+	Message *string `json:"message,omitempty" url:"message,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (n *NotFoundErrorBody) GetCode() *string {
+	if n == nil {
+		return nil
+	}
+	return n.Code
+}
+
+func (n *NotFoundErrorBody) GetMessage() *string {
+	if n == nil {
+		return nil
+	}
+	return n.Message
+}
+
+func (n *NotFoundErrorBody) GetExtraProperties() map[string]interface{} {
+	if n == nil {
+		return nil
+	}
+	return n.extraProperties
+}
+
+func (n *NotFoundErrorBody) require(field *big.Int) {
+	next := new(big.Int)
+	if n.explicitFields != nil {
+		next.Set(n.explicitFields)
+	}
+	next.Or(next, field)
+	n.explicitFields = next
+}
+
+// SetCode sets the Code field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NotFoundErrorBody) SetCode(code *string) {
+	n.Code = code
+	n.require(notFoundErrorBodyFieldCode)
+}
+
+// SetMessage sets the Message field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NotFoundErrorBody) SetMessage(message *string) {
+	n.Message = message
+	n.require(notFoundErrorBodyFieldMessage)
+}
+
+func (n *NotFoundErrorBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler NotFoundErrorBody
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*n = NotFoundErrorBody(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *n)
+	if err != nil {
+		return err
+	}
+	n.extraProperties = extraProperties
+	n.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (n *NotFoundErrorBody) MarshalJSON() ([]byte, error) {
+	type embed NotFoundErrorBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*n),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, n.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (n *NotFoundErrorBody) String() string {
+	if n == nil {
+		return "<nil>"
+	}
+	if len(n.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(n.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(n); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", n)
+}
+
+var (
 	paginationLinkFieldURL    = big.NewInt(1 << 0)
 	paginationLinkFieldLabel  = big.NewInt(1 << 1)
 	paginationLinkFieldActive = big.NewInt(1 << 2)
 )
+
+// paginationLinkNullableFields maps the wire names of PaginationLink's nullable fields (required or optional) to their field bits.
+var paginationLinkNullableFields = map[string]*big.Int{
+	"url": paginationLinkFieldURL,
+}
 
 type PaginationLink struct {
 	URL    *string `json:"url,omitempty" url:"url,omitempty"`
@@ -497,10 +367,12 @@ func (p *PaginationLink) GetExtraProperties() map[string]interface{} {
 }
 
 func (p *PaginationLink) require(field *big.Int) {
-	if p.explicitFields == nil {
-		p.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if p.explicitFields != nil {
+		next.Set(p.explicitFields)
 	}
-	p.explicitFields.Or(p.explicitFields, field)
+	next.Or(next, field)
+	p.explicitFields = next
 }
 
 // SetURL sets the URL field and marks it as non-optional;
@@ -536,6 +408,13 @@ func (p *PaginationLink) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	p.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, paginationLinkNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		p.require(presentFields)
+	}
 	p.rawJSON = json.RawMessage(data)
 	return nil
 }
@@ -604,10 +483,12 @@ func (u *UnauthorizedErrorBody) GetExtraProperties() map[string]interface{} {
 }
 
 func (u *UnauthorizedErrorBody) require(field *big.Int) {
-	if u.explicitFields == nil {
-		u.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if u.explicitFields != nil {
+		next.Set(u.explicitFields)
 	}
-	u.explicitFields.Or(u.explicitFields, field)
+	next.Or(next, field)
+	u.explicitFields = next
 }
 
 // SetCode sets the Code field and marks it as non-optional;

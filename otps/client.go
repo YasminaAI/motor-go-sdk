@@ -34,7 +34,19 @@ func NewClient(options *core.RequestOptions) *Client {
 	}
 }
 
-// This endpoint sends a one-time password (OTP) to the provided email and phone number for quote verification. It should be called before creating a quote request.
+// Sends a quote verification OTP to the provided email and phone number. The OTP remains valid for 8 hours and can be reused for multiple quote requests during that period. Requesting a new quote OTP invalidates the previous one.
+//
+// Example:
+//
+//	request := &motorgosdk.PostQuoteOtpRequest{
+//	    Email: "someone@example.com",
+//	    Phone: "0501234567",
+//	    OwnerID: "1012345678",
+//	}
+//	err := client.OtPs.RequestOtpForQuoteVerification(
+//	    context.TODO(),
+//	    request,
+//	)
 func (c *Client) RequestOtpForQuoteVerification(
 	ctx context.Context,
 	request *motorgosdk.PostQuoteOtpRequest,
@@ -51,7 +63,23 @@ func (c *Client) RequestOtpForQuoteVerification(
 	return nil
 }
 
-// This endpoint sends a one-time password (OTP). It should be called before issuing a policy.
+// Sends a separate policy issuance OTP. This OTP is valid for 15 minutes and must be submitted to POST /policies before it expires. The 8-hour quote OTP validity does not apply to policy issuance.
+//
+// Example:
+//
+//	request := &motorgosdk.PostIssueOtpRequest{
+//	    Email: "someone@example.com",
+//	    Phone: "0501234567",
+//	    OwnerID: "1012345678",
+//	    QuoteRequestID: 123,
+//	    QuoteReferenceID: "550e8400-e29b-41d4-a716-446655440000",
+//	    QuotePriceID: "550e8400-e29b-41d4-a716-446655440001",
+//	    Iban: "SA0380000000608010167519",
+//	}
+//	err := client.OtPs.RequestOtpForIssuingPolicy(
+//	    context.TODO(),
+//	    request,
+//	)
 func (c *Client) RequestOtpForIssuingPolicy(
 	ctx context.Context,
 	request *motorgosdk.PostIssueOtpRequest,

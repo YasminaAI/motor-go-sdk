@@ -8,6 +8,7 @@ import (
 	json "encoding/json"
 	http "net/http"
 	os "os"
+	strings "strings"
 	testing "testing"
 
 	motorgosdk "github.com/YasminaAI/motor-go-sdk"
@@ -141,6 +142,9 @@ func TestQuotesListQuotesWithWireMock(
 		option.WithToken("test-token"),
 	)
 	request := &motorgosdk.GetQuoteRequestsRequest{
+		OwnerID: motorgosdk.String(
+			"1234567890",
+		),
 		DateFrom: motorgosdk.Time(
 			motorgosdk.MustParseDate(
 				"2026-06-01",
@@ -167,7 +171,7 @@ func TestQuotesListQuotesWithWireMock(
 	)
 
 	require.NoError(t, invocationErr, "Client method call should succeed")
-	VerifyRequestCount(t, "TestQuotesListQuotesWithWireMock", "GET", "/quote-requests", map[string]interface{}{"date_from": "2026-06-01", "date_to": "2026-06-30", "per_page": "10", "include_aggregates": "true"}, 1)
+	VerifyRequestCount(t, "TestQuotesListQuotesWithWireMock", "GET", "/quote-requests", map[string]interface{}{"owner_id": "1234567890", "date_from": "2026-06-01", "date_to": "2026-06-30", "per_page": "10", "include_aggregates": "true"}, 1)
 }
 
 func TestQuotesRequestQuotesWithWireMock(
@@ -182,13 +186,32 @@ func TestQuotesRequestQuotesWithWireMock(
 		option.WithToken("test-token"),
 	)
 	request := &motorgosdk.PostQuoteRequestsRequest{
-		Otp:     "123456",
-		OwnerID: "owner_id",
-		Phone:   "phone",
-		Birthdate: motorgosdk.MustParseDate(
-			"2023-01-15",
+		Otp:     "1234",
+		OwnerID: "7001234567",
+		AuthorizedPersonID: motorgosdk.String(
+			"1012345678",
 		),
-		CarEstimatedCost: 1.1,
+		Email: "fleet@example.com",
+		Phone: "0500000000",
+		CarSequenceNumber: motorgosdk.String(
+			"123456789",
+		),
+		IsOwnershipTransfer: motorgosdk.Bool(
+			false,
+		),
+		CarEstimatedCost: 45000,
+		CarModelYear: motorgosdk.Int(
+			2024,
+		),
+		Drivers: []*motorgosdk.PostQuoteRequestsRequestDriversItem{
+			&motorgosdk.PostQuoteRequestsRequestDriversItem{
+				OwnerID: "2345678901",
+				Birthdate: motorgosdk.MustParseDate(
+					"1990-03-15",
+				),
+				DrivingPercentage: 100,
+			},
+		},
 	}
 	_, invocationErr := client.Quotes.RequestQuotes(
 		context.TODO(),
@@ -200,4 +223,46 @@ func TestQuotesRequestQuotesWithWireMock(
 
 	require.NoError(t, invocationErr, "Client method call should succeed")
 	VerifyRequestCount(t, "TestQuotesRequestQuotesWithWireMock", "POST", "/quote-requests", nil, 1)
+}
+
+func TestQuotesUploadVehiclePhotosWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.NewClient(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithToken("test-token"),
+	)
+	request := &motorgosdk.PostQuoteRequestsIDAttachmentsRequest{
+		ID: 11,
+		Front: strings.NewReader(
+			"",
+		),
+		Back: strings.NewReader(
+			"",
+		),
+		Right: strings.NewReader(
+			"",
+		),
+		Left: strings.NewReader(
+			"",
+		),
+		Chassis: strings.NewReader(
+			"",
+		),
+		QuotePriceID: "quote_price_id",
+	}
+	_, invocationErr := client.Quotes.UploadVehiclePhotos(
+		context.TODO(),
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestQuotesUploadVehiclePhotosWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestQuotesUploadVehiclePhotosWithWireMock", "POST", "/quote-requests/11/attachments", nil, 1)
 }

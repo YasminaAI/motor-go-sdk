@@ -38,10 +38,12 @@ type PostPoliciesRequest struct {
 }
 
 func (p *PostPoliciesRequest) require(field *big.Int) {
-	if p.explicitFields == nil {
-		p.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if p.explicitFields != nil {
+		next.Set(p.explicitFields)
 	}
-	p.explicitFields.Or(p.explicitFields, field)
+	next.Or(next, field)
+	p.explicitFields = next
 }
 
 // SetOtp sets the Otp field and marks it as non-optional;
@@ -146,10 +148,12 @@ type GetPoliciesRequest struct {
 }
 
 func (g *GetPoliciesRequest) require(field *big.Int) {
-	if g.explicitFields == nil {
-		g.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
 	}
-	g.explicitFields.Or(g.explicitFields, field)
+	next.Or(next, field)
+	g.explicitFields = next
 }
 
 // SetQuoteRequestID sets the QuoteRequestID field and marks it as non-optional;
@@ -255,10 +259,12 @@ type GetPoliciesCarPolicyRequest struct {
 }
 
 func (g *GetPoliciesCarPolicyRequest) require(field *big.Int) {
-	if g.explicitFields == nil {
-		g.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
 	}
-	g.explicitFields.Or(g.explicitFields, field)
+	next.Or(next, field)
+	g.explicitFields = next
 }
 
 // SetCarPolicy sets the CarPolicy field and marks it as non-optional;
@@ -284,6 +290,14 @@ var (
 	paginatedPolicyResponseFieldTotal        = big.NewInt(1 << 12)
 	paginatedPolicyResponseFieldAggregates   = big.NewInt(1 << 13)
 )
+
+// paginatedPolicyResponseNullableFields maps the wire names of PaginatedPolicyResponse's nullable fields (required or optional) to their field bits.
+var paginatedPolicyResponseNullableFields = map[string]*big.Int{
+	"from":          paginatedPolicyResponseFieldFrom,
+	"next_page_url": paginatedPolicyResponseFieldNextPageURL,
+	"prev_page_url": paginatedPolicyResponseFieldPrevPageURL,
+	"to":            paginatedPolicyResponseFieldTo,
+}
 
 type PaginatedPolicyResponse struct {
 	CurrentPage  *int              `json:"current_page,omitempty" url:"current_page,omitempty"`
@@ -414,10 +428,12 @@ func (p *PaginatedPolicyResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (p *PaginatedPolicyResponse) require(field *big.Int) {
-	if p.explicitFields == nil {
-		p.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if p.explicitFields != nil {
+		next.Set(p.explicitFields)
 	}
-	p.explicitFields.Or(p.explicitFields, field)
+	next.Or(next, field)
+	p.explicitFields = next
 }
 
 // SetCurrentPage sets the CurrentPage field and marks it as non-optional;
@@ -530,6 +546,13 @@ func (p *PaginatedPolicyResponse) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	p.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, paginatedPolicyResponseNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		p.require(presentFields)
+	}
 	p.rawJSON = json.RawMessage(data)
 	return nil
 }
@@ -561,42 +584,70 @@ func (p *PaginatedPolicyResponse) String() string {
 }
 
 var (
-	policyFieldID                   = big.NewInt(1 << 0)
-	policyFieldMetaData             = big.NewInt(1 << 1)
-	policyFieldStartDate            = big.NewInt(1 << 2)
-	policyFieldProviderPolicyID     = big.NewInt(1 << 3)
-	policyFieldProviderPolicy       = big.NewInt(1 << 4)
-	policyFieldOrderStatus          = big.NewInt(1 << 5)
-	policyFieldApprovalStatus       = big.NewInt(1 << 6)
-	policyFieldEndDate              = big.NewInt(1 << 7)
-	policyFieldIsClaimed            = big.NewInt(1 << 8)
-	policyFieldCreatedAt            = big.NewInt(1 << 9)
-	policyFieldUploadedAt           = big.NewInt(1 << 10)
-	policyFieldUpdatedAt            = big.NewInt(1 << 11)
-	policyFieldClientID             = big.NewInt(1 << 12)
-	policyFieldCanceledAt           = big.NewInt(1 << 13)
-	policyFieldInvoice              = big.NewInt(1 << 14)
-	policyFieldCancellationDocument = big.NewInt(1 << 15)
+	policyFieldID               = big.NewInt(1 << 0)
+	policyFieldStatus           = big.NewInt(1 << 1)
+	policyFieldPrice            = big.NewInt(1 << 2)
+	policyFieldProductID        = big.NewInt(1 << 3)
+	policyFieldProviderPolicyID = big.NewInt(1 << 4)
+	policyFieldProviderPolicy   = big.NewInt(1 << 5)
+	policyFieldPolicyURL        = big.NewInt(1 << 6)
+	policyFieldInvoiceURL       = big.NewInt(1 << 7)
+	policyFieldPaymentLink      = big.NewInt(1 << 8)
+	policyFieldRedirectURL      = big.NewInt(1 << 9)
+	policyFieldStartDate        = big.NewInt(1 << 10)
+	policyFieldExpirationDate   = big.NewInt(1 << 11)
+	policyFieldCreatedAt        = big.NewInt(1 << 12)
+	policyFieldPurchasedAt      = big.NewInt(1 << 13)
+	policyFieldUploadedAt       = big.NewInt(1 << 14)
+	policyFieldMetaData         = big.NewInt(1 << 15)
 )
 
+// policyNullableFields maps the wire names of Policy's nullable fields (required or optional) to their field bits.
+var policyNullableFields = map[string]*big.Int{
+	"provider_policy_id": policyFieldProviderPolicyID,
+	"provider_policy":    policyFieldProviderPolicy,
+	"policy_url":         policyFieldPolicyURL,
+	"invoice_url":        policyFieldInvoiceURL,
+	"payment_link":       policyFieldPaymentLink,
+	"redirect_url":       policyFieldRedirectURL,
+	"purchased_at":       policyFieldPurchasedAt,
+	"uploaded_at":        policyFieldUploadedAt,
+}
+
+// A motor policy. The same object is returned by Issue policy and Show policy, and is what the webhooks carry.
 type Policy struct {
-	ID               *int           `json:"id,omitempty" url:"id,omitempty"`
-	MetaData         map[string]any `json:"meta_data,omitempty" url:"meta_data,omitempty"`
-	StartDate        *string        `json:"start_date,omitempty" url:"start_date,omitempty"`
-	ProviderPolicyID *int           `json:"provider_policy_id,omitempty" url:"provider_policy_id,omitempty"`
-	ProviderPolicy   *string        `json:"provider_policy,omitempty" url:"provider_policy,omitempty"`
-	OrderStatus      *int           `json:"order_status,omitempty" url:"order_status,omitempty"`
-	ApprovalStatus   *int           `json:"approval_status,omitempty" url:"approval_status,omitempty"`
-	EndDate          *string        `json:"end_date,omitempty" url:"end_date,omitempty"`
-	IsClaimed        *bool          `json:"is_claimed,omitempty" url:"is_claimed,omitempty"`
-	CreatedAt        *string        `json:"created_at,omitempty" url:"created_at,omitempty"`
-	// Timestamp when the provider policy document was attached. For issued motor policies this is the closest available issue/purchase timestamp.
-	UploadedAt           *time.Time `json:"uploaded_at,omitempty" url:"uploaded_at,omitempty"`
-	UpdatedAt            *string    `json:"updated_at,omitempty" url:"updated_at,omitempty"`
-	ClientID             *string    `json:"client_id,omitempty" url:"client_id,omitempty"`
-	CanceledAt           *string    `json:"canceled_at,omitempty" url:"canceled_at,omitempty"`
-	Invoice              *string    `json:"invoice,omitempty" url:"invoice,omitempty"`
-	CancellationDocument *string    `json:"cancellation_document,omitempty" url:"cancellation_document,omitempty"`
+	// The Yasmina policy id. Quote it in support requests.
+	ID *int `json:"id,omitempty" url:"id,omitempty"`
+	// 0 awaiting payment, 1 issued, 2 cancelled. It becomes 1 once payment has cleared and the insurer has issued the policy.
+	Status *int `json:"status,omitempty" url:"status,omitempty"`
+	// What the customer paid, in SAR, including VAT.
+	Price *float64 `json:"price,omitempty" url:"price,omitempty"`
+	// Always 6 for comprehensive motor.
+	ProductID *int `json:"product_id,omitempty" url:"product_id,omitempty"`
+	// The insurer's own policy number, set when the policy is issued. Treat it as free text: insurers use their own formats, and many are not numeric.
+	ProviderPolicyID *string `json:"provider_policy_id,omitempty" url:"provider_policy_id,omitempty"`
+	// Storage key of the policy document. Use policy_url to download it.
+	ProviderPolicy *string `json:"provider_policy,omitempty" url:"provider_policy,omitempty"`
+	// Link to the policy document. Download the file rather than storing the link, and do not hardcode the host.
+	PolicyURL *string `json:"policy_url,omitempty" url:"policy_url,omitempty"`
+	// Link to the invoice, on the same terms as policy_url.
+	InvoiceURL *string `json:"invoice_url,omitempty" url:"invoice_url,omitempty"`
+	// Where the customer pays. Already used by the time the policy is issued.
+	PaymentLink *string `json:"payment_link,omitempty" url:"payment_link,omitempty"`
+	// Where the customer is sent after paying, if you supplied one.
+	RedirectURL *string `json:"redirect_url,omitempty" url:"redirect_url,omitempty"`
+	// First day of cover.
+	StartDate *time.Time `json:"start_date,omitempty" url:"start_date,omitempty" format:"date"`
+	// Last day of cover.
+	ExpirationDate *time.Time `json:"expiration_date,omitempty" url:"expiration_date,omitempty" format:"date"`
+	// When the policy was created, before payment.
+	CreatedAt *time.Time `json:"created_at,omitempty" url:"created_at,omitempty"`
+	// When payment cleared. Null until the customer has paid.
+	PurchasedAt *time.Time `json:"purchased_at,omitempty" url:"purchased_at,omitempty"`
+	// When the policy document was attached. For issued policies this is the closest available issue timestamp.
+	UploadedAt *time.Time `json:"uploaded_at,omitempty" url:"uploaded_at,omitempty"`
+	// The details the policy was issued on.
+	MetaData *PolicyMetaData `json:"meta_data,omitempty" url:"meta_data,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -612,21 +663,28 @@ func (p *Policy) GetID() *int {
 	return p.ID
 }
 
-func (p *Policy) GetMetaData() map[string]any {
+func (p *Policy) GetStatus() *int {
 	if p == nil {
 		return nil
 	}
-	return p.MetaData
+	return p.Status
 }
 
-func (p *Policy) GetStartDate() *string {
+func (p *Policy) GetPrice() *float64 {
 	if p == nil {
 		return nil
 	}
-	return p.StartDate
+	return p.Price
 }
 
-func (p *Policy) GetProviderPolicyID() *int {
+func (p *Policy) GetProductID() *int {
+	if p == nil {
+		return nil
+	}
+	return p.ProductID
+}
+
+func (p *Policy) GetProviderPolicyID() *string {
 	if p == nil {
 		return nil
 	}
@@ -640,39 +698,60 @@ func (p *Policy) GetProviderPolicy() *string {
 	return p.ProviderPolicy
 }
 
-func (p *Policy) GetOrderStatus() *int {
+func (p *Policy) GetPolicyURL() *string {
 	if p == nil {
 		return nil
 	}
-	return p.OrderStatus
+	return p.PolicyURL
 }
 
-func (p *Policy) GetApprovalStatus() *int {
+func (p *Policy) GetInvoiceURL() *string {
 	if p == nil {
 		return nil
 	}
-	return p.ApprovalStatus
+	return p.InvoiceURL
 }
 
-func (p *Policy) GetEndDate() *string {
+func (p *Policy) GetPaymentLink() *string {
 	if p == nil {
 		return nil
 	}
-	return p.EndDate
+	return p.PaymentLink
 }
 
-func (p *Policy) GetIsClaimed() *bool {
+func (p *Policy) GetRedirectURL() *string {
 	if p == nil {
 		return nil
 	}
-	return p.IsClaimed
+	return p.RedirectURL
 }
 
-func (p *Policy) GetCreatedAt() *string {
+func (p *Policy) GetStartDate() *time.Time {
+	if p == nil {
+		return nil
+	}
+	return p.StartDate
+}
+
+func (p *Policy) GetExpirationDate() *time.Time {
+	if p == nil {
+		return nil
+	}
+	return p.ExpirationDate
+}
+
+func (p *Policy) GetCreatedAt() *time.Time {
 	if p == nil {
 		return nil
 	}
 	return p.CreatedAt
+}
+
+func (p *Policy) GetPurchasedAt() *time.Time {
+	if p == nil {
+		return nil
+	}
+	return p.PurchasedAt
 }
 
 func (p *Policy) GetUploadedAt() *time.Time {
@@ -682,39 +761,11 @@ func (p *Policy) GetUploadedAt() *time.Time {
 	return p.UploadedAt
 }
 
-func (p *Policy) GetUpdatedAt() *string {
+func (p *Policy) GetMetaData() *PolicyMetaData {
 	if p == nil {
 		return nil
 	}
-	return p.UpdatedAt
-}
-
-func (p *Policy) GetClientID() *string {
-	if p == nil {
-		return nil
-	}
-	return p.ClientID
-}
-
-func (p *Policy) GetCanceledAt() *string {
-	if p == nil {
-		return nil
-	}
-	return p.CanceledAt
-}
-
-func (p *Policy) GetInvoice() *string {
-	if p == nil {
-		return nil
-	}
-	return p.Invoice
-}
-
-func (p *Policy) GetCancellationDocument() *string {
-	if p == nil {
-		return nil
-	}
-	return p.CancellationDocument
+	return p.MetaData
 }
 
 func (p *Policy) GetExtraProperties() map[string]interface{} {
@@ -725,10 +776,12 @@ func (p *Policy) GetExtraProperties() map[string]interface{} {
 }
 
 func (p *Policy) require(field *big.Int) {
-	if p.explicitFields == nil {
-		p.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if p.explicitFields != nil {
+		next.Set(p.explicitFields)
 	}
-	p.explicitFields.Or(p.explicitFields, field)
+	next.Or(next, field)
+	p.explicitFields = next
 }
 
 // SetID sets the ID field and marks it as non-optional;
@@ -738,23 +791,30 @@ func (p *Policy) SetID(id *int) {
 	p.require(policyFieldID)
 }
 
-// SetMetaData sets the MetaData field and marks it as non-optional;
+// SetStatus sets the Status field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (p *Policy) SetMetaData(metaData map[string]any) {
-	p.MetaData = metaData
-	p.require(policyFieldMetaData)
+func (p *Policy) SetStatus(status *int) {
+	p.Status = status
+	p.require(policyFieldStatus)
 }
 
-// SetStartDate sets the StartDate field and marks it as non-optional;
+// SetPrice sets the Price field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (p *Policy) SetStartDate(startDate *string) {
-	p.StartDate = startDate
-	p.require(policyFieldStartDate)
+func (p *Policy) SetPrice(price *float64) {
+	p.Price = price
+	p.require(policyFieldPrice)
+}
+
+// SetProductID sets the ProductID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *Policy) SetProductID(productID *int) {
+	p.ProductID = productID
+	p.require(policyFieldProductID)
 }
 
 // SetProviderPolicyID sets the ProviderPolicyID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (p *Policy) SetProviderPolicyID(providerPolicyID *int) {
+func (p *Policy) SetProviderPolicyID(providerPolicyID *string) {
 	p.ProviderPolicyID = providerPolicyID
 	p.require(policyFieldProviderPolicyID)
 }
@@ -766,39 +826,60 @@ func (p *Policy) SetProviderPolicy(providerPolicy *string) {
 	p.require(policyFieldProviderPolicy)
 }
 
-// SetOrderStatus sets the OrderStatus field and marks it as non-optional;
+// SetPolicyURL sets the PolicyURL field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (p *Policy) SetOrderStatus(orderStatus *int) {
-	p.OrderStatus = orderStatus
-	p.require(policyFieldOrderStatus)
+func (p *Policy) SetPolicyURL(policyURL *string) {
+	p.PolicyURL = policyURL
+	p.require(policyFieldPolicyURL)
 }
 
-// SetApprovalStatus sets the ApprovalStatus field and marks it as non-optional;
+// SetInvoiceURL sets the InvoiceURL field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (p *Policy) SetApprovalStatus(approvalStatus *int) {
-	p.ApprovalStatus = approvalStatus
-	p.require(policyFieldApprovalStatus)
+func (p *Policy) SetInvoiceURL(invoiceURL *string) {
+	p.InvoiceURL = invoiceURL
+	p.require(policyFieldInvoiceURL)
 }
 
-// SetEndDate sets the EndDate field and marks it as non-optional;
+// SetPaymentLink sets the PaymentLink field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (p *Policy) SetEndDate(endDate *string) {
-	p.EndDate = endDate
-	p.require(policyFieldEndDate)
+func (p *Policy) SetPaymentLink(paymentLink *string) {
+	p.PaymentLink = paymentLink
+	p.require(policyFieldPaymentLink)
 }
 
-// SetIsClaimed sets the IsClaimed field and marks it as non-optional;
+// SetRedirectURL sets the RedirectURL field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (p *Policy) SetIsClaimed(isClaimed *bool) {
-	p.IsClaimed = isClaimed
-	p.require(policyFieldIsClaimed)
+func (p *Policy) SetRedirectURL(redirectURL *string) {
+	p.RedirectURL = redirectURL
+	p.require(policyFieldRedirectURL)
+}
+
+// SetStartDate sets the StartDate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *Policy) SetStartDate(startDate *time.Time) {
+	p.StartDate = startDate
+	p.require(policyFieldStartDate)
+}
+
+// SetExpirationDate sets the ExpirationDate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *Policy) SetExpirationDate(expirationDate *time.Time) {
+	p.ExpirationDate = expirationDate
+	p.require(policyFieldExpirationDate)
 }
 
 // SetCreatedAt sets the CreatedAt field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (p *Policy) SetCreatedAt(createdAt *string) {
+func (p *Policy) SetCreatedAt(createdAt *time.Time) {
 	p.CreatedAt = createdAt
 	p.require(policyFieldCreatedAt)
+}
+
+// SetPurchasedAt sets the PurchasedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *Policy) SetPurchasedAt(purchasedAt *time.Time) {
+	p.PurchasedAt = purchasedAt
+	p.require(policyFieldPurchasedAt)
 }
 
 // SetUploadedAt sets the UploadedAt field and marks it as non-optional;
@@ -808,46 +889,22 @@ func (p *Policy) SetUploadedAt(uploadedAt *time.Time) {
 	p.require(policyFieldUploadedAt)
 }
 
-// SetUpdatedAt sets the UpdatedAt field and marks it as non-optional;
+// SetMetaData sets the MetaData field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (p *Policy) SetUpdatedAt(updatedAt *string) {
-	p.UpdatedAt = updatedAt
-	p.require(policyFieldUpdatedAt)
-}
-
-// SetClientID sets the ClientID field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (p *Policy) SetClientID(clientID *string) {
-	p.ClientID = clientID
-	p.require(policyFieldClientID)
-}
-
-// SetCanceledAt sets the CanceledAt field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (p *Policy) SetCanceledAt(canceledAt *string) {
-	p.CanceledAt = canceledAt
-	p.require(policyFieldCanceledAt)
-}
-
-// SetInvoice sets the Invoice field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (p *Policy) SetInvoice(invoice *string) {
-	p.Invoice = invoice
-	p.require(policyFieldInvoice)
-}
-
-// SetCancellationDocument sets the CancellationDocument field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (p *Policy) SetCancellationDocument(cancellationDocument *string) {
-	p.CancellationDocument = cancellationDocument
-	p.require(policyFieldCancellationDocument)
+func (p *Policy) SetMetaData(metaData *PolicyMetaData) {
+	p.MetaData = metaData
+	p.require(policyFieldMetaData)
 }
 
 func (p *Policy) UnmarshalJSON(data []byte) error {
 	type embed Policy
 	var unmarshaler = struct {
 		embed
-		UploadedAt *internal.DateTime `json:"uploaded_at,omitempty"`
+		StartDate      *internal.Date     `json:"start_date,omitempty"`
+		ExpirationDate *internal.Date     `json:"expiration_date,omitempty"`
+		CreatedAt      *internal.DateTime `json:"created_at,omitempty"`
+		PurchasedAt    *internal.DateTime `json:"purchased_at,omitempty"`
+		UploadedAt     *internal.DateTime `json:"uploaded_at,omitempty"`
 	}{
 		embed: embed(*p),
 	}
@@ -855,12 +912,23 @@ func (p *Policy) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	*p = Policy(unmarshaler.embed)
+	p.StartDate = unmarshaler.StartDate.TimePtr()
+	p.ExpirationDate = unmarshaler.ExpirationDate.TimePtr()
+	p.CreatedAt = unmarshaler.CreatedAt.TimePtr()
+	p.PurchasedAt = unmarshaler.PurchasedAt.TimePtr()
 	p.UploadedAt = unmarshaler.UploadedAt.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *p)
 	if err != nil {
 		return err
 	}
 	p.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, policyNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		p.require(presentFields)
+	}
 	p.rawJSON = json.RawMessage(data)
 	return nil
 }
@@ -869,10 +937,18 @@ func (p *Policy) MarshalJSON() ([]byte, error) {
 	type embed Policy
 	var marshaler = struct {
 		embed
-		UploadedAt *internal.DateTime `json:"uploaded_at,omitempty"`
+		StartDate      *internal.Date     `json:"start_date,omitempty"`
+		ExpirationDate *internal.Date     `json:"expiration_date,omitempty"`
+		CreatedAt      *internal.DateTime `json:"created_at,omitempty"`
+		PurchasedAt    *internal.DateTime `json:"purchased_at,omitempty"`
+		UploadedAt     *internal.DateTime `json:"uploaded_at,omitempty"`
 	}{
-		embed:      embed(*p),
-		UploadedAt: internal.NewOptionalDateTime(p.UploadedAt),
+		embed:          embed(*p),
+		StartDate:      internal.NewOptionalDate(p.StartDate),
+		ExpirationDate: internal.NewOptionalDate(p.ExpirationDate),
+		CreatedAt:      internal.NewOptionalDateTime(p.CreatedAt),
+		PurchasedAt:    internal.NewOptionalDateTime(p.PurchasedAt),
+		UploadedAt:     internal.NewOptionalDateTime(p.UploadedAt),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
 	return json.Marshal(explicitMarshaler)
@@ -893,13 +969,13 @@ func (p *Policy) String() string {
 	return fmt.Sprintf("%#v", p)
 }
 
-// Returned only when include_aggregates is true.
 var (
 	policyAggregatesFieldTotalCount = big.NewInt(1 << 0)
 	policyAggregatesFieldTotalPrice = big.NewInt(1 << 1)
 	policyAggregatesFieldByMonth    = big.NewInt(1 << 2)
 )
 
+// Returned only when include_aggregates is true.
 type PolicyAggregates struct {
 	TotalCount *int     `json:"total_count,omitempty" url:"total_count,omitempty"`
 	TotalPrice *float64 `json:"total_price,omitempty" url:"total_price,omitempty"`
@@ -942,10 +1018,12 @@ func (p *PolicyAggregates) GetExtraProperties() map[string]interface{} {
 }
 
 func (p *PolicyAggregates) require(field *big.Int) {
-	if p.explicitFields == nil {
-		p.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if p.explicitFields != nil {
+		next.Set(p.explicitFields)
 	}
-	p.explicitFields.Or(p.explicitFields, field)
+	next.Or(next, field)
+	p.explicitFields = next
 }
 
 // SetTotalCount sets the TotalCount field and marks it as non-optional;
@@ -1012,6 +1090,324 @@ func (p *PolicyAggregates) String() string {
 }
 
 var (
+	policyMetaDataFieldInsuranceType     = big.NewInt(1 << 0)
+	policyMetaDataFieldInsuranceCompany  = big.NewInt(1 << 1)
+	policyMetaDataFieldQuoteRequestID    = big.NewInt(1 << 2)
+	policyMetaDataFieldQuoteReferenceID  = big.NewInt(1 << 3)
+	policyMetaDataFieldQuotePriceID      = big.NewInt(1 << 4)
+	policyMetaDataFieldQuoteExpiryDate   = big.NewInt(1 << 5)
+	policyMetaDataFieldPolicyStartDate   = big.NewInt(1 << 6)
+	policyMetaDataFieldNewOwnerID        = big.NewInt(1 << 7)
+	policyMetaDataFieldPreviousOwnerID   = big.NewInt(1 << 8)
+	policyMetaDataFieldCarSequenceNumber = big.NewInt(1 << 9)
+	policyMetaDataFieldCustomNumber      = big.NewInt(1 << 10)
+	policyMetaDataFieldIban              = big.NewInt(1 << 11)
+	policyMetaDataFieldBenefits          = big.NewInt(1 << 12)
+)
+
+// policyMetaDataNullableFields maps the wire names of PolicyMetaData's nullable fields (required or optional) to their field bits.
+var policyMetaDataNullableFields = map[string]*big.Int{
+	"previous_owner_id":   policyMetaDataFieldPreviousOwnerID,
+	"car_sequence_number": policyMetaDataFieldCarSequenceNumber,
+	"custom_number":       policyMetaDataFieldCustomNumber,
+}
+
+// The details the policy was issued on.
+type PolicyMetaData struct {
+	// Comprehensive or TPL.
+	InsuranceType *string `json:"insurance_type,omitempty" url:"insurance_type,omitempty"`
+	// The insurer behind the policy.
+	InsuranceCompany *string `json:"insurance_company,omitempty" url:"insurance_company,omitempty"`
+	// The quote request this policy came from. Use it to tie the policy back to your own record.
+	QuoteRequestID *int `json:"quote_request_id,omitempty" url:"quote_request_id,omitempty"`
+	// The quote the customer chose.
+	QuoteReferenceID *string `json:"quote_reference_id,omitempty" url:"quote_reference_id,omitempty"`
+	// The priced option the customer chose.
+	QuotePriceID *string `json:"quote_price_id,omitempty" url:"quote_price_id,omitempty"`
+	// When that price stopped being valid.
+	QuoteExpiryDate *time.Time `json:"quote_expiry_date,omitempty" url:"quote_expiry_date,omitempty"`
+	// First day of cover, as sent when the policy was issued.
+	PolicyStartDate *time.Time `json:"policy_start_date,omitempty" url:"policy_start_date,omitempty" format:"date"`
+	// National or Iqama id of the person insured.
+	NewOwnerID *string `json:"new_owner_id,omitempty" url:"new_owner_id,omitempty"`
+	// Set when the vehicle is being transferred.
+	PreviousOwnerID *string `json:"previous_owner_id,omitempty" url:"previous_owner_id,omitempty"`
+	// The vehicle, when identified by sequence number.
+	CarSequenceNumber *int `json:"car_sequence_number,omitempty" url:"car_sequence_number,omitempty"`
+	// The vehicle, when identified by customs card number.
+	CustomNumber *string `json:"custom_number,omitempty" url:"custom_number,omitempty"`
+	// The customer's payout account. Refunds are transferred to it; it is never charged.
+	Iban *string `json:"iban,omitempty" url:"iban,omitempty"`
+	// The optional add-ons the customer chose.
+	Benefits []string `json:"benefits,omitempty" url:"benefits,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (p *PolicyMetaData) GetInsuranceType() *string {
+	if p == nil {
+		return nil
+	}
+	return p.InsuranceType
+}
+
+func (p *PolicyMetaData) GetInsuranceCompany() *string {
+	if p == nil {
+		return nil
+	}
+	return p.InsuranceCompany
+}
+
+func (p *PolicyMetaData) GetQuoteRequestID() *int {
+	if p == nil {
+		return nil
+	}
+	return p.QuoteRequestID
+}
+
+func (p *PolicyMetaData) GetQuoteReferenceID() *string {
+	if p == nil {
+		return nil
+	}
+	return p.QuoteReferenceID
+}
+
+func (p *PolicyMetaData) GetQuotePriceID() *string {
+	if p == nil {
+		return nil
+	}
+	return p.QuotePriceID
+}
+
+func (p *PolicyMetaData) GetQuoteExpiryDate() *time.Time {
+	if p == nil {
+		return nil
+	}
+	return p.QuoteExpiryDate
+}
+
+func (p *PolicyMetaData) GetPolicyStartDate() *time.Time {
+	if p == nil {
+		return nil
+	}
+	return p.PolicyStartDate
+}
+
+func (p *PolicyMetaData) GetNewOwnerID() *string {
+	if p == nil {
+		return nil
+	}
+	return p.NewOwnerID
+}
+
+func (p *PolicyMetaData) GetPreviousOwnerID() *string {
+	if p == nil {
+		return nil
+	}
+	return p.PreviousOwnerID
+}
+
+func (p *PolicyMetaData) GetCarSequenceNumber() *int {
+	if p == nil {
+		return nil
+	}
+	return p.CarSequenceNumber
+}
+
+func (p *PolicyMetaData) GetCustomNumber() *string {
+	if p == nil {
+		return nil
+	}
+	return p.CustomNumber
+}
+
+func (p *PolicyMetaData) GetIban() *string {
+	if p == nil {
+		return nil
+	}
+	return p.Iban
+}
+
+func (p *PolicyMetaData) GetBenefits() []string {
+	if p == nil {
+		return nil
+	}
+	return p.Benefits
+}
+
+func (p *PolicyMetaData) GetExtraProperties() map[string]interface{} {
+	if p == nil {
+		return nil
+	}
+	return p.extraProperties
+}
+
+func (p *PolicyMetaData) require(field *big.Int) {
+	next := new(big.Int)
+	if p.explicitFields != nil {
+		next.Set(p.explicitFields)
+	}
+	next.Or(next, field)
+	p.explicitFields = next
+}
+
+// SetInsuranceType sets the InsuranceType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PolicyMetaData) SetInsuranceType(insuranceType *string) {
+	p.InsuranceType = insuranceType
+	p.require(policyMetaDataFieldInsuranceType)
+}
+
+// SetInsuranceCompany sets the InsuranceCompany field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PolicyMetaData) SetInsuranceCompany(insuranceCompany *string) {
+	p.InsuranceCompany = insuranceCompany
+	p.require(policyMetaDataFieldInsuranceCompany)
+}
+
+// SetQuoteRequestID sets the QuoteRequestID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PolicyMetaData) SetQuoteRequestID(quoteRequestID *int) {
+	p.QuoteRequestID = quoteRequestID
+	p.require(policyMetaDataFieldQuoteRequestID)
+}
+
+// SetQuoteReferenceID sets the QuoteReferenceID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PolicyMetaData) SetQuoteReferenceID(quoteReferenceID *string) {
+	p.QuoteReferenceID = quoteReferenceID
+	p.require(policyMetaDataFieldQuoteReferenceID)
+}
+
+// SetQuotePriceID sets the QuotePriceID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PolicyMetaData) SetQuotePriceID(quotePriceID *string) {
+	p.QuotePriceID = quotePriceID
+	p.require(policyMetaDataFieldQuotePriceID)
+}
+
+// SetQuoteExpiryDate sets the QuoteExpiryDate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PolicyMetaData) SetQuoteExpiryDate(quoteExpiryDate *time.Time) {
+	p.QuoteExpiryDate = quoteExpiryDate
+	p.require(policyMetaDataFieldQuoteExpiryDate)
+}
+
+// SetPolicyStartDate sets the PolicyStartDate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PolicyMetaData) SetPolicyStartDate(policyStartDate *time.Time) {
+	p.PolicyStartDate = policyStartDate
+	p.require(policyMetaDataFieldPolicyStartDate)
+}
+
+// SetNewOwnerID sets the NewOwnerID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PolicyMetaData) SetNewOwnerID(newOwnerID *string) {
+	p.NewOwnerID = newOwnerID
+	p.require(policyMetaDataFieldNewOwnerID)
+}
+
+// SetPreviousOwnerID sets the PreviousOwnerID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PolicyMetaData) SetPreviousOwnerID(previousOwnerID *string) {
+	p.PreviousOwnerID = previousOwnerID
+	p.require(policyMetaDataFieldPreviousOwnerID)
+}
+
+// SetCarSequenceNumber sets the CarSequenceNumber field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PolicyMetaData) SetCarSequenceNumber(carSequenceNumber *int) {
+	p.CarSequenceNumber = carSequenceNumber
+	p.require(policyMetaDataFieldCarSequenceNumber)
+}
+
+// SetCustomNumber sets the CustomNumber field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PolicyMetaData) SetCustomNumber(customNumber *string) {
+	p.CustomNumber = customNumber
+	p.require(policyMetaDataFieldCustomNumber)
+}
+
+// SetIban sets the Iban field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PolicyMetaData) SetIban(iban *string) {
+	p.Iban = iban
+	p.require(policyMetaDataFieldIban)
+}
+
+// SetBenefits sets the Benefits field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PolicyMetaData) SetBenefits(benefits []string) {
+	p.Benefits = benefits
+	p.require(policyMetaDataFieldBenefits)
+}
+
+func (p *PolicyMetaData) UnmarshalJSON(data []byte) error {
+	type embed PolicyMetaData
+	var unmarshaler = struct {
+		embed
+		QuoteExpiryDate *internal.DateTime `json:"quote_expiry_date,omitempty"`
+		PolicyStartDate *internal.Date     `json:"policy_start_date,omitempty"`
+	}{
+		embed: embed(*p),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*p = PolicyMetaData(unmarshaler.embed)
+	p.QuoteExpiryDate = unmarshaler.QuoteExpiryDate.TimePtr()
+	p.PolicyStartDate = unmarshaler.PolicyStartDate.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *p)
+	if err != nil {
+		return err
+	}
+	p.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, policyMetaDataNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		p.require(presentFields)
+	}
+	p.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (p *PolicyMetaData) MarshalJSON() ([]byte, error) {
+	type embed PolicyMetaData
+	var marshaler = struct {
+		embed
+		QuoteExpiryDate *internal.DateTime `json:"quote_expiry_date,omitempty"`
+		PolicyStartDate *internal.Date     `json:"policy_start_date,omitempty"`
+	}{
+		embed:           embed(*p),
+		QuoteExpiryDate: internal.NewOptionalDateTime(p.QuoteExpiryDate),
+		PolicyStartDate: internal.NewOptionalDate(p.PolicyStartDate),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (p *PolicyMetaData) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	if len(p.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(p.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(p); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", p)
+}
+
+var (
 	policyMonthAggregateFieldCount      = big.NewInt(1 << 0)
 	policyMonthAggregateFieldTotalPrice = big.NewInt(1 << 1)
 )
@@ -1049,10 +1445,12 @@ func (p *PolicyMonthAggregate) GetExtraProperties() map[string]interface{} {
 }
 
 func (p *PolicyMonthAggregate) require(field *big.Int) {
-	if p.explicitFields == nil {
-		p.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if p.explicitFields != nil {
+		next.Set(p.explicitFields)
 	}
-	p.explicitFields.Or(p.explicitFields, field)
+	next.Or(next, field)
+	p.explicitFields = next
 }
 
 // SetCount sets the Count field and marks it as non-optional;
